@@ -61,8 +61,9 @@ These need your admin login or password, or your phone:
 - [x] Playwright, `scripts/verify`, `CLAUDE.md`
 - [x] Service installed and enabled; A3 and A5 checked (killed it, came back within 7 s; loopback only; no Funnel)
 - [x] Review: five findings, all fixed; each failure case re-tested
-- [ ] User: certificates on, operator set, then `scripts/install-server` again (A1)
-- [ ] User: add to home screen (A2), reboot (A4)
+- [x] User: certificates on, operator set, then `scripts/install-server` again (A1)
+- [x] User: add to home screen (A2)
+- [ ] User: reboot (A4)
 
 ### Changed after approval
 
