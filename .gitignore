@@ -7,3 +7,4 @@ coverage/
 *.sqlite
 *.sqlite-*
 .leanflow/state/
+dist-e2e/

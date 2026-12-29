@@ -1,0 +1,15 @@
+# Installed by scripts/install-server. Change it here, then run that again.
+[Unit]
+Description=Glob daily page
+# Keep retrying forever rather than giving up after a few quick crashes.
+StartLimitIntervalSec=0
+
+[Service]
+# The release scripts/deploy last switched to, never a checkout.
+WorkingDirectory=%h/.local/share/glob/current
+ExecStart=%h/.local/share/mise/installs/node/24/bin/node server/index.ts
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

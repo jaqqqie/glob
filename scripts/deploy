@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Makes a self-contained release from this checkout and switches the live service to it.
+# The service never runs from a checkout, so branches and unfinished edits can't reach the phone.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+home=~/.local/share/glob
+release=$home/releases/$(date +%Y%m%d-%H%M%S)
+mkdir -p "$home/releases"
+mkdir "$release"
+trap 'rm -rf "$release"' EXIT # until it is live, a failed release leaves nothing behind
+
+pnpm install --frozen-lockfile
+pnpm exec vite build --outDir "$release/dist"
+cp -r server package.json pnpm-lock.yaml "$release/"
+pnpm --dir "$release" install --prod --frozen-lockfile
+
+ln -sfn "$release" "$home/next"
+mv -T "$home/next" "$home/current"
+trap - EXIT
+systemctl --user restart glob.service
+
+# Check that the service itself holds the port, not some other process left running on it.
+for _ in {1..20}; do
+  pid=$(systemctl --user show glob.service -p MainPID --value)
+  if [[ $pid != 0 ]] && ss -ltnpH 'sport = :4600' | grep -q "pid=$pid," &&
+    curl -fsS -o /dev/null http://127.0.0.1:4600/; then
+    # Keep the newest three; names sort by date.
+    find "$home/releases" -mindepth 1 -maxdepth 1 -type d | sort | head -n -3 | xargs -r rm -rf
+    echo "Glob is up on http://127.0.0.1:4600 ($(basename "$release"))"
+    exit 0
+  fi
+  sleep 0.5
+done
+echo "Glob did not come up. See: journalctl --user -u glob.service -n 50" >&2
+exit 1

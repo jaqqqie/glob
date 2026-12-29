@@ -68,11 +68,13 @@ Own names, own puzzles, same kind of fun. No copying of another site's daily puz
 Clumps is the hard one: a good puzzle needs red herrings but only one valid answer. Puzzles are written in
 batches ahead of time, checked for duplicates and ambiguity, and stored unseen, so you can play them fresh.
 
+Playing one game a day keeps the streak going.
+
 ## Look and feel
 
 Glob is a round blob whose mood follows the day: smug on a streak, melting in Texas heat, sweating when
-markets drop. Chunky shapes, bright colours, big thumb targets, a dark mode. The actual look
-gets chosen from mockups with `/leanflow:design`, not decided here.
+markets drop. Big thumb targets, light and dark modes. The look is a loud golf sweater on a calm page:
+see `design.md`.
 
 ## Not doing
 

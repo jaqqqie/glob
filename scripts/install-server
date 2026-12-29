@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Sets this server up to run Glob: the service that starts at boot, then the private HTTPS address.
+# Safe to run again.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+mkdir -p ~/.config/systemd/user
+install -m 644 deploy/glob.service ~/.config/systemd/user/glob.service
+systemctl --user daemon-reload
+systemctl --user enable glob.service
+scripts/deploy
+
+if [[ $(loginctl show-user "$USER" -p Linger --value) != yes ]]; then
+  echo "Glob won't start at boot until you run: sudo loginctl enable-linger $USER" >&2
+  exit 1
+fi
+
+# Without certificates, `tailscale serve` waits for someone to click a link, so check first.
+domain=$(tailscale status --json | node -e '
+  const status = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+  console.log(status.CertDomains?.[0] ?? "");')
+if [[ -z $domain ]]; then
+  echo "HTTPS certificates are off. Turn them on at https://login.tailscale.com/admin/dns, then run this again." >&2
+  exit 1
+fi
+
+if ! timeout 30 tailscale serve --bg 4600; then
+  echo "If that was a permission error, run: sudo tailscale set --operator=$USER" >&2
+  exit 1
+fi
+echo "Open on the phone: https://$domain"

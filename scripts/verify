@@ -43,9 +43,7 @@ quick() {
 
 full() {
   quick
-  # step e2e pnpm exec playwright test   (phone size; add with the empty-page brief, then drop the lines below)
-  echo "verify: no browser tests yet, so the full check is incomplete — this run is NOT a pass" >&2
-  return 3
+  step e2e pnpm exec playwright test
 }
 
 case "${1:-}" in

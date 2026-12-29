@@ -1,0 +1,77 @@
+/* Every colour on the page. What each is for: docs/design.md. */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#fbfaf3, #0f1512);
+  --title: light-dark(#0d5b3a, #f9f5e7);
+  --focus: light-dark(#1667d9, #9cc7ff);
+  --strip: #26272b;
+
+  /* Yarns, for knit patterns and trims only. */
+  --yarn-green: light-dark(#0d5b3a, #0c4b31);
+  --yarn-leaf: #2f8a5c;
+  --yarn-pink: light-dark(#ff9dba, #e98aa7);
+  --yarn-yellow: light-dark(#ffd95e, #e6bf48);
+  --yarn-sky: light-dark(#8fcaf0, #75b3dc);
+  --yarn-cream: light-dark(#fffdf2, #efeada);
+  --yarn-orange: light-dark(#f0633c, #dc5a34);
+  --yarn-blue: light-dark(#1d5f94, #174c78);
+  --yarn-berry: light-dark(#c22f63, #a32450);
+
+  /* Highlights that stay the same in both modes. */
+  --tag: #ffd95e;
+  --done: #fffdf2;
+  --on-highlight: #0c3a29;
+}
+
+/* Text colours. Cards set them again because the Tech panel changes them. */
+:root,
+.card {
+  --ink: light-dark(#0c3a29, #f9f5e7);
+  --mute: light-dark(#3a5648, #d3dacb);
+  --line: light-dark(#0c3a2933, #f9f5e740);
+  --up: light-dark(#0c6b40, #8be0ac);
+  --down: light-dark(#b02a1a, #ffb4a5);
+}
+
+/* One colour per section: --ground is the panel and tile, --band its sticky top, --title the knitted name. */
+.play {
+  --ground: light-dark(#ffe48f, #6b4c00);
+  --band: light-dark(#ffcf45, #4d3600);
+  --title: light-dark(#a8390f, #ffd95e);
+}
+
+.news {
+  --ground: light-dark(#c3e4f8, #124a78);
+  --band: light-dark(#90cbf0, #0b3457);
+  --title: light-dark(#154f80, #a9dcff);
+}
+
+.money {
+  --ground: light-dark(#ffbdce, #7c1f45);
+  --band: light-dark(#ff94b2, #5b1231);
+  --title: light-dark(#98204c, #ffb3ca);
+}
+
+.tech {
+  --ground: light-dark(#0f6240, #0d5637);
+  --band: light-dark(#0a4a2f, #073b25);
+  --title: #ffd95e;
+  --ink: #fff;
+  --mute: #d6ebde;
+  --line: #ffffff4d;
+  --up: #a4f0c0;
+  --down: #ffc7bb;
+}
+
+.card {
+  --card: light-dark(
+    color-mix(in srgb, var(--ground) 20%, #fffef9),
+    color-mix(in srgb, var(--ground) 34%, #0b0f0d)
+  );
+}
+
+.tech .card {
+  --card: light-dark(#eef7ee, color-mix(in srgb, var(--ground) 34%, #0b0f0d));
+}

@@ -5,7 +5,8 @@ Each line is roughly one `/leanflow:quick` brief. Every milestone leaves somethi
 ## M0: On the phone
 - [ ] `/leanflow:setup`, git, `scripts/verify` wired up
 - [ ] Empty page served over Tailscale, installed on the home screen, survives a reboot
-- [ ] `/leanflow:design`: the daily page and Glob the mascot
+- [x] `/leanflow:design`: the daily page and Glob the mascot (`design.md`)
+- [x] The daily page's look, built with sample content
 
 ## M1: First real edition
 - [ ] Source adapters, storage, morning schedule, stale-data labels
