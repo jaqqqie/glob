@@ -1,0 +1,7 @@
+# Word limits for the files that hold standing rules. One per line: <path or glob> <max words>.
+# scripts/check-budgets.sh fails the quick check when a file is over. A file at its limit takes a
+# new rule only when an old one goes. Raising a limit is the user's decision.
+CLAUDE.md 800
+docs/rules.md 1500
+*/CLAUDE.md 400
+*/*/CLAUDE.md 400

@@ -1,0 +1,79 @@
+# Glob: vision
+
+Status: direction agreed, 2026-12-28.
+
+## What it is
+
+A private, phone-first daily page: a few brain games, news, markets and tech. One user, served
+from the home server, opened from an icon on the phone's home screen.
+
+## Principles
+
+1. **An edition, not a feed.** Glob publishes one edition each morning and it has an end. When you reach
+   the bottom, you're done. Market prices refresh when you open the page; the news doesn't churn.
+2. **Show the spread, don't claim neutrality.** See "News" below.
+3. **Every item links to its source.** Glob shows headlines and short summaries, never copied full articles.
+4. **A broken source never breaks the page.** Its section shows the last good data and how old it is.
+5. **Goofy frame, serious content.** Jokes live in the mascot, games, empty states and loading screens.
+   They never touch the wording of news.
+
+## Sections, in page order
+
+| Section | What it shows |
+|---|---|
+| Hello | Glob the mascot, date, weather, today's streak |
+| Play | Today's games and which are done |
+| News | World, US, DFW: about 5 stories each |
+| Money | How markets are doing at home and abroad, and what to keep up with (see below) |
+| Tech | Startups and YC, launches, emerging tech, top Hacker News |
+| The end | A sign-off. No infinite scroll |
+
+## News: what "unbiased" means here
+
+No outlet, and no AI summary, is completely unbiased: choosing which stories to run is already a judgment.
+Glob makes bias visible instead of promising it is gone:
+
+- The same story is grouped across outlets with different leanings, and the headlines sit side by side.
+- Stories rank by how many outlets *across the spread* cover them, not by clicks or by one editor's pick.
+- A story carried by only one side is labelled that way instead of hidden.
+- Opinion pieces are filtered out where the feed identifies them.
+- Leanings come from a published media-bias rating, recorded with its source, not from Glob's own opinion.
+
+The first version uses no AI: grouping and side-by-side headlines only, so nothing can be made up. An
+AI-written "what everyone agrees on / where they differ" is a later experiment that has to earn its place.
+
+## Money: the overall picture
+
+General market conditions, not a stock tracker. Four parts:
+
+- **US today**: S&P 500, Nasdaq, Dow, small companies, and the VIX (how nervous the market is).
+- **Around the world**: Europe, UK, Japan, Hong Kong, China, India, Canada, Brazil. Each shows its last
+  close and the date, since markets keep different hours and holidays.
+- **Conditions**: 10-year Treasury yield, oil, gold, the dollar against the euro, Bitcoin. Each has a plain
+  line on what the number is.
+- **Keep an eye on**: Fed meetings, inflation, jobs and GDP release dates, upcoming IPOs, top market headlines.
+
+It says what moved. It says why only when a linked source does.
+
+## Games
+
+Own names, own puzzles, same kind of fun. No copying of another site's daily puzzles.
+
+- **Clumps**: 16 words, 4 hidden groups of 4, four mistakes allowed (the Connections idea).
+- **Five**: guess the five-letter word in six tries.
+- **Where on Glob**: guess the country from distance and direction hints.
+- **Before or After**: put five events in order.
+- **Mini sudoku**: 6x6.
+
+Clumps is the hard one: a good puzzle needs red herrings but only one valid answer. Puzzles are written in
+batches ahead of time, checked for duplicates and ambiguity, and stored unseen, so you can play them fresh.
+
+## Look and feel
+
+Glob is a round blob whose mood follows the day: smug on a streak, melting in Texas heat, sweating when
+markets drop. Chunky shapes, bright colours, big thumb targets, a dark mode. The actual look
+gets chosen from mockups with `/leanflow:design`, not decided here.
+
+## Not doing
+
+Sports for now (maybe a future edition), a personal stock watchlist, accounts, other users, public access, comments, push notifications, trading or investment advice.

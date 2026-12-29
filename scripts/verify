@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# The single check entry point. People, agents and hooks all call this, never a tool directly,
+# so "does it pass?" has one answer.
+#
+#   scripts/verify --fast FILE...  format + lint the given files. Runs after every edit: keep it under ~2 s.
+#   scripts/verify --quick         the working check: static checks, types, unit tests, scoped to what
+#                                  changed where the tools allow. Runs when a turn ends: keep it short.
+#   scripts/verify                 the full check: everything a merge needs.
+#
+# Passing steps print one line; a failing step prints the end of its output. Agents re-read
+# everything a command prints on every later step, so quiet output is what keeps them cheap.
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# step <name> <command...>: one line when it passes, the last lines of output when it fails.
+step() {
+  local name=$1 log
+  shift
+  log=$(mktemp -t verify.XXXXXX)
+  if NO_COLOR=1 FORCE_COLOR=0 "$@" >"$log" 2>&1; then
+    echo "ok    $name"
+    rm -f "$log"
+  else
+    echo "FAIL  $name" >&2
+    sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g' "$log" | tail -n "${VERIFY_TAIL:-40}" >&2
+    rm -f "$log"
+    return 1
+  fi
+}
+
+fast() {
+  # Markdown is excluded in biome.json and unknown types are skipped, so any path is safe to pass.
+  step format pnpm exec biome check --write --files-ignore-unknown=true --no-errors-on-unmatched "$@"
+}
+
+quick() {
+  step budgets scripts/check-budgets.sh
+  step lint pnpm exec biome check
+  step types pnpm exec tsc
+  step unit pnpm exec vitest run
+}
+
+full() {
+  quick
+  # step e2e pnpm exec playwright test   (phone size; add with the empty-page brief, then drop the lines below)
+  echo "verify: no browser tests yet, so the full check is incomplete — this run is NOT a pass" >&2
+  return 3
+}
+
+case "${1:-}" in
+  --fast) shift; fast "$@" ;;
+  --quick) quick ;;
+  "") full ;;
+  *) echo "verify: unknown option '$1'" >&2; exit 2 ;;
+esac
