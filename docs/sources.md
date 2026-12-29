@@ -1,7 +1,7 @@
 # Sources
 
 Each was requested once from this server on 2026-12-28. "Works" means it returned current data that day, not
-that it is guaranteed. Exact URLs go in the adapters.
+that it is guaranteed. Exact URLs are in `server/sources.ts`, `money.ts` and `weather.ts`.
 
 ## Works, no key
 
@@ -11,10 +11,10 @@ that it is guaranteed. Exact URLs go in the adapters.
 | World and US | Reuters | Only through a Google News search feed; links pass through Google |
 | DFW | WFAA, Fox 4 | RSS |
 | Texas | Texas Tribune | RSS; newest item was 4 days old (holiday week) |
-| Money | CNBC, MarketWatch headlines | RSS |
+| Money | CNBC, Wall Street Journal markets headlines | RSS. MarketWatch works too, but is mostly personal finance advice |
 | Money | Yahoo Finance: 14 US and world indexes, 10-year yield, oil, gold, EUR/USD, Bitcoin | Unofficial; can change without notice. All 19 returned a price |
-| Money | Federal Reserve press releases (RSS) and meeting calendar (web page) | Calendar must be read from the page |
-| Money | BEA release schedule (GDP and others) | Web page, must be read from the page |
+| Money | Federal Reserve meeting calendar | Web page; entered by hand, same file |
+| Money | White House schedule of 2027 economic releases (jobs, inflation, GDP) | PDF, once a year; entered by hand in `server/calendar.ts` |
 | Tech | Hacker News, TechCrunch, The Verge, Ars Technica, MIT Technology Review, Product Hunt, YC blog | API / RSS |
 | Tech | yc-oss (YC company list) | Community-run; only its index file was tested |
 | Weather | National Weather Service | Tested one DFW-area grid point; set the right one later |
@@ -29,9 +29,13 @@ that it is guaranteed. Exact URLs go in the adapters.
 | NBC DFW | Loads, but newest item checked was from November | Leave out unless a fresher feed turns up |
 | SEC filings (new S-1s) | Refused (403) | SEC asks automated clients to give a contact; owner decides which address to use |
 | Nasdaq IPO calendar | No response in 20 s | Find another IPO source, probably one with a free key |
-| BLS release calendar (inflation, jobs) | Refused (403) | Dates are published ahead; enter them by hand from the BLS site |
 | FRED economic data | No response in 15 s | Retry; look into their API (key) |
 | arXiv cs.AI | Loads, but empty that day | Retest on a weekday outside the holidays |
+
+## Leanings
+
+AllSides ratings, looked up on 2026-12-28 and recorded in `server/sources.ts`. Its site refuses automated requests, so
+check them by hand now and then. It doesn’t rate WFAA or Fox 4; they show as "Not rated".
 
 ## Gaps to close
 

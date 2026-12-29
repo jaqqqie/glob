@@ -1,8 +1,8 @@
 import { useId } from "react";
-import type { Edition } from "./edition.ts";
 import { KnitPattern, knit } from "./knit.tsx";
+import type { Mood as DayMood } from "./view.ts";
 
-export type Mood = Edition["mood"] | "asleep" | "puzzled";
+export type Mood = DayMood | "asleep" | "puzzled";
 
 const LABELS: Record<Mood, string> = {
   smug: "Glob looking smug in an argyle sweater",

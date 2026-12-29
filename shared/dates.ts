@@ -31,3 +31,13 @@ const formatter = (options: Intl.DateTimeFormatOptions) => {
 export const weekday = formatter({ weekday: "long" });
 export const monthDay = formatter({ month: "long", day: "numeric" });
 export const shortDay = formatter({ month: "short", day: "numeric" });
+
+/** The day it is at `time` in a time zone; by default the server's or phone's own. */
+export const dayIn = (time: Date, timeZone?: string): Day =>
+  // Sweden writes dates as YYYY-MM-DD.
+  new Intl.DateTimeFormat("sv-SE", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(time);

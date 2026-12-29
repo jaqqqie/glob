@@ -65,8 +65,8 @@ svg {
 /* ---------- frame ---------- */
 
 .page {
-  /* Where sticky things stop: just under the sample strip. */
-  --stick: calc(22px + env(safe-area-inset-top, 0px));
+  /* Where sticky things stop: at the top, or just under the strip. */
+  --stick: env(safe-area-inset-top, 0px);
   position: relative;
   max-width: 430px;
   min-height: 100dvh;
@@ -74,7 +74,11 @@ svg {
   overflow-x: clip;
 }
 
-.sample-strip {
+.page.with-strip {
+  --stick: calc(22px + env(safe-area-inset-top, 0px));
+}
+
+.strip {
   position: sticky;
   top: 0;
   z-index: 20;
@@ -156,6 +160,10 @@ h1 {
 
 .hello p {
   margin-top: 5px;
+}
+
+.hello .weather {
+  margin-top: 0;
 }
 
 .hello .say {
@@ -424,15 +432,6 @@ h1 {
   border-top: 1.5px solid var(--line);
 }
 
-.flag {
-  display: inline-block;
-  padding: 0 5px;
-  border: 1.5px dashed currentColor;
-  border-radius: 4px;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
 .stale {
   display: flex;
   align-items: center;
@@ -448,6 +447,11 @@ h1 {
 .stale > span {
   padding-left: 12px;
   border-left: 5px solid var(--tag);
+}
+
+.missing {
+  padding: 10px 8px 0;
+  font-size: 15px;
 }
 
 /* ---------- money ---------- */
@@ -591,6 +595,354 @@ h1 {
   background: var(--ground);
 }
 
+/* ---------- games ---------- */
+
+.game {
+  min-height: 100dvh;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.game:focus {
+  outline: none;
+}
+
+.game .word {
+  min-width: 0;
+  height: 30px;
+}
+
+.game button {
+  touch-action: manipulation;
+}
+
+.game .close,
+.actions button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.game .close {
+  flex: none;
+  min-height: 44px;
+}
+
+.game-body {
+  padding: 14px 12px;
+}
+
+.how {
+  margin-bottom: 12px;
+}
+
+.message {
+  min-height: 24px;
+  margin: 10px 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.actions button {
+  flex: 1;
+  max-width: 200px;
+}
+
+.actions .go-button {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.game button:disabled {
+  cursor: default;
+}
+
+.actions button:disabled,
+.numbers button:disabled {
+  opacity: 0.45;
+}
+
+.game-over {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--done);
+  color: var(--on-highlight);
+  text-align: center;
+}
+
+.game-over b {
+  display: block;
+  font-size: 22px;
+}
+
+.game-over small {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+.words {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.words button {
+  min-width: 0;
+  min-height: 64px;
+  padding: 2px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.words .long {
+  font-size: 11.5px;
+  letter-spacing: -0.02em;
+}
+
+.words [aria-pressed="true"],
+.events [aria-pressed="true"],
+.sudoku [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.clump {
+  margin-bottom: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--done);
+  color: var(--on-highlight);
+  text-align: center;
+}
+
+.clump b,
+.clump span {
+  display: block;
+}
+
+.guesses,
+.places,
+.events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guesses li {
+  display: grid;
+  grid-template-columns: repeat(5, 52px);
+  gap: 6px;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.letter,
+.key-mark {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  font-size: 26px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.key-mark {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+}
+
+/* Right place is filled, wrong place has a thick dashed edge, not there is faded. */
+.game .hit {
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.game .near {
+  border: 3px dashed var(--ink);
+  background: none;
+}
+
+.letter.miss,
+.keyboard .miss {
+  opacity: 0.5;
+}
+
+.keyboard > div {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.keyboard button {
+  flex: 1 1 0;
+  max-width: 38px;
+  min-width: 0;
+  height: 50px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.keyboard .wide {
+  flex-grow: 1.7;
+  max-width: 62px;
+  font-size: 13px;
+  text-transform: none;
+}
+
+.places li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  margin-bottom: 7px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+
+.places li span {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.places .right,
+.events .right {
+  background: var(--done);
+  color: var(--on-highlight);
+}
+
+.find label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.find input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--done);
+  color: var(--on-highlight);
+  /* Below 16px, iPhones zoom in on the field. */
+  font: inherit;
+}
+
+.find button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  font-weight: 650;
+}
+
+.events button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  margin-bottom: 7px;
+  padding: 8px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.sudoku {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  max-width: 360px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+
+.sudoku button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line);
+  font-size: 24px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Boxes are three wide and two high. */
+.sudoku button:nth-child(6n + 3) {
+  border-right: 3px solid var(--ink);
+}
+
+.sudoku button:nth-child(n + 7):nth-child(-n + 12),
+.sudoku button:nth-child(n + 19):nth-child(-n + 24) {
+  border-bottom: 3px solid var(--ink);
+}
+
+.sudoku .given {
+  background: var(--band);
+  font-weight: 800;
+}
+
+.sudoku .clash {
+  text-decoration: underline wavy;
+  text-underline-offset: 4px;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  max-width: 360px;
+  margin: 14px auto;
+}
+
+.numbers button {
+  min-height: 50px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.numbers button:last-child {
+  font-size: 13px;
+}
+
 @media (max-width: 359px) {
   h1 {
     font-size: 29px;
@@ -605,6 +957,10 @@ h1 {
 
   .overview b {
     font-size: 21px;
+  }
+
+  .words .long {
+    font-size: 10px;
   }
 
   .markets {

@@ -7,6 +7,7 @@ const distanceFromTop = (page: Page, selector: string) =>
 
 const views = [
   "/",
+  "/?day=smug",
   "/?day=heat",
   "/?day=drop",
   "/?state=loading",
@@ -44,7 +45,7 @@ for (const width of [320, 393]) {
 test("each mood and state opens by address", async ({ page }) => {
   const glob = page.getByRole("img", { name: /Glob/ }).first();
   const expected = [
-    ["/", /smug/],
+    ["/?day=smug", /smug/],
     ["/?day=heat", /melting/],
     ["/?day=drop", /sweating/],
     ["/?state=loading", /asleep/],
@@ -60,8 +61,8 @@ test("each mood and state opens by address", async ({ page }) => {
 test("tiles and region buttons jump, with the name and sample strip in view", async ({
   page,
 }) => {
-  await page.goto("/");
-  const strip = await page.locator(".sample-strip").boundingBox();
+  await page.goto("/?day=smug");
+  const strip = await page.locator(".strip").boundingBox();
   const stripBottom = strip?.height ?? 0;
   const tiles = page.getByRole("navigation", { name: "Sections" });
   for (const id of ["play", "news", "money", "tech"]) {
@@ -85,12 +86,12 @@ test("tiles and region buttons jump, with the name and sample strip in view", as
       stripBottom,
       0,
     );
-    expect(await distanceFromTop(page, ".sample-strip")).toBe(0);
+    expect(await distanceFromTop(page, ".strip")).toBe(0);
   }
 });
 
 test("the current group follows the scroll", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?day=smug");
   const now = page.locator("#money .now");
   await expect(now).toHaveText("US today");
   await page.locator("#money-conditions").evaluate((el) => el.scrollIntoView());
@@ -101,19 +102,17 @@ test("the current group follows the scroll", async ({ page }) => {
 
 test("the last group is named at the end of the page", async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
-  await page.goto("/");
+  await page.goto("/?day=smug");
   const now = page.locator("#tech .now");
   await page.locator("#tech").evaluate((el) => el.scrollIntoView());
   await expect(now).toHaveText("Startups and YC");
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  await expect(now).toHaveText("Top forum posts");
+  await expect(now).toHaveText("Top Hacker News");
 });
 
-test("a tap with nowhere to go says so", async ({ page }) => {
-  await page.goto("/");
+test("a sample story with nowhere to go says so", async ({ page }) => {
+  await page.goto("/?day=smug");
   const note = page.getByRole("status");
-  await page.locator("#play .main-button").click();
-  await expect(note).toContainText("Clumps");
   await page.locator("#news .item").first().click();
   await expect(note).toContainText("Outlet A");
 });

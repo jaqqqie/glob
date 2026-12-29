@@ -9,27 +9,29 @@ Each line is roughly one `/leanflow:quick` brief. Every milestone leaves somethi
 - [x] The daily page's look, built with sample content
 
 ## M1: First real edition
-- [ ] Source adapters, storage, morning schedule, stale-data labels
-- [ ] News headlines for World, US, DFW (ungrouped)
-- [ ] Tech headlines
+- [x] Source adapters, storage, morning schedule, stale-data labels
+- [x] News headlines for World, US, DFW
+- [x] Tech headlines
 
 ## M2: Games
-- [ ] Clumps, with a checked batch of puzzles
-- [ ] Five
-- [ ] Streaks and mascot moods
+- [x] Clumps, with a checked batch of puzzles
+- [x] Five
+- [x] Streaks and mascot moods
 
 ## M3: The spread
-- [ ] Group the same story across outlets and rank by breadth of coverage
-- [ ] Side-by-side headlines with leaning labels and one-sided-story labels
+- [x] Group the same story across outlets and rank by breadth of coverage
+- [x] Side-by-side headlines with leaning labels and one-sided-story labels
 
 ## M4: Money
-- [ ] US and world indexes, with last-close dates
-- [ ] Conditions: 10-year yield, oil, gold, dollar, Bitcoin
-- [ ] Keep an eye on: Fed, inflation, jobs and GDP dates, plus market headlines
+- [x] US and world indexes, with last-close dates
+- [x] Conditions: 10-year yield, oil, gold, dollar, Bitcoin
+- [x] Keep an eye on: Fed, inflation, jobs and GDP dates, plus market headlines
 - [ ] IPO calendar (needs a source, see `sources.md`)
 
 ## Later
-- [ ] Where on Glob, Before or After, Mini sudoku
+- [x] Where on Glob, Before or After, Mini sudoku
+- [ ] More Clumps puzzles before 2027-01-28, when the first 30 start over
+- [ ] 2028 dates in `server/calendar.ts`, once published (around October 2027)
 - [ ] AI experiment: "agree / differ" summaries, checked against the original headlines before being trusted
 - [ ] YC company spotlight
 - [ ] Sports edition (ESPN feeds tested and working on 2026-12-28)

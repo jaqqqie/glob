@@ -7,3 +7,4 @@ when it caused lost data, a security hole or a wrong charge.
 Format: `YYYY-MM-DD · brief · what happened, in a sentence`
 
 2026-12-28 · 001 · The first commit failed because git has no name or email configured on this server.
+2026-12-29 · 003, 004 · The review found 19 real problems the passing tests missed, mostly about what happens when a source or the connection fails partway.

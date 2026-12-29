@@ -12,7 +12,7 @@ trap 'rm -rf "$release"' EXIT # until it is live, a failed release leaves nothin
 
 pnpm install --frozen-lockfile
 pnpm exec vite build --outDir "$release/dist"
-cp -r server package.json pnpm-lock.yaml "$release/"
+cp -r server shared package.json pnpm-lock.yaml "$release/"
 pnpm --dir "$release" install --prod --frozen-lockfile
 
 ln -sfn "$release" "$home/next"

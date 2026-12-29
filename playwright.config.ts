@@ -15,8 +15,13 @@ export default defineConfig({
   webServer: {
     // Its own port and build folder, so a test run never touches the live service.
     command:
-      "pnpm exec vite build --outDir ../dist-e2e/page && node server/index.ts",
-    env: { GLOB_PORT: String(port), GLOB_DIST: "dist-e2e/page" },
+      "pnpm exec vite build --outDir ../dist-e2e/page && node e2e/seed.ts && node server/index.ts",
+    env: {
+      GLOB_PORT: String(port),
+      GLOB_DIST: "dist-e2e/page",
+      GLOB_DB: "dist-e2e/test.sqlite",
+      GLOB_COLLECT: "off",
+    },
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: false,
   },

@@ -1,30 +1,33 @@
+import { type Day, weekday } from "../../shared/dates.ts";
 import { Glob } from "./Glob.tsx";
 import { TopBand } from "./Hello.tsx";
 import { Band, PATTERNS, type SectionId } from "./knit.tsx";
 import { useNote } from "./Note.tsx";
-import type { View } from "./view.ts";
+import type { WaitingState } from "./view.ts";
 
-type WaitingState = Exclude<View["state"], "edition">;
+type Screen = { title: string; text: string; button?: string };
 
-const SCREENS: Record<
-  WaitingState,
-  { title: string; text: string; button?: string }
-> = {
-  loading: {
-    title: "Getting this morning’s edition",
-    text: "It should take a second or two.",
-  },
-  "not-ready": {
-    title: "Today’s edition isn’t ready",
-    text: "It’s made once each morning. Yesterday’s is still here.",
-    button: "Read yesterday’s",
-  },
-  offline: {
-    title: "Can’t reach your home server",
-    text: "Check that Tailscale is on, then try again.",
-    button: "Try again",
-  },
-};
+function screen(state: WaitingState, lastDay?: Day): Screen {
+  switch (state) {
+    case "loading":
+      return {
+        title: "Getting this morning’s edition",
+        text: "It should take a second or two.",
+      };
+    case "not-ready":
+      return {
+        title: "Today’s edition isn’t ready",
+        text: "It’s made once each morning, soon after 5:30.",
+        ...(lastDay && { button: `Read ${weekday(lastDay)}’s` }),
+      };
+    case "offline":
+      return {
+        title: "Can’t reach your home server",
+        text: "Check that Tailscale is on, then try again.",
+        button: "Try again",
+      };
+  }
+}
 
 function LooseYarn() {
   return (
@@ -46,10 +49,17 @@ function LooseYarn() {
   );
 }
 
+type Props = {
+  state: WaitingState;
+  /** The newest edition there is, if any. */
+  lastDay?: Day | undefined;
+  onAction?: () => void;
+};
+
 /** The screens shown when there is no edition to read. */
-export function Waiting({ state }: { state: WaitingState }) {
+export function Waiting({ state, lastDay, onAction }: Props) {
   const note = useNote();
-  const { title, text, button } = SCREENS[state];
+  const { title, text, button } = screen(state, lastDay);
   return (
     <>
       <TopBand />
@@ -62,7 +72,9 @@ export function Waiting({ state }: { state: WaitingState }) {
           <button
             type="button"
             className="main-button"
-            onClick={() => note("Sample screen: this doesn’t do anything yet.")}
+            onClick={
+              onAction ?? (() => note("Sample screen: this does nothing."))
+            }
           >
             {button}
           </button>

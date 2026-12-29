@@ -24,6 +24,8 @@ A loud golf sweater on a calm page.
 - **Overview:** four tiles under the greeting, one per section, each with its key fact. Tapping one jumps there.
 - **Sections:** rounded panels with gaps between them. The knitted name stays at the top while scrolling,
   with the current group beside it (for News, buttons for World, US and DFW).
+- **Games:** one screen each, in Play's colours, with the knitted name and Back at the top. Right is filled, close is a
+  dashed edge, wrong is faded: never colour alone.
 - **News:** one card per story, 5 stories per region, every outlet's headline readable without a tap.
 - **Stale data:** a note inside the section says what is old, how old, and that the source didn't answer.
 - **Loading, not ready, offline:** the argyle band, Glob, one plain sentence, and at most one button.

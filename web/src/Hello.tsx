@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { monthDay, weekday } from "./dates.ts";
-import type { Edition } from "./edition.ts";
+import { monthDay, weekday } from "../../shared/dates.ts";
+import type { Edition, Page } from "../../shared/edition.ts";
 import { Glob } from "./Glob.tsx";
+import { doneCount } from "./games.ts";
 import { Change } from "./icons.tsx";
 import { ARGYLE, Band, PATTERNS, Rib, type SectionId } from "./knit.tsx";
-import { doneCount } from "./Play.tsx";
+import { moodFor } from "./view.ts";
 
 /** The argyle band every screen starts with. */
 export function TopBand() {
@@ -16,15 +17,37 @@ export function TopBand() {
   );
 }
 
-function say({ mood, streak, weather }: Edition) {
-  switch (mood) {
-    case "smug":
-      return `${streak}-day streak. He wore the good sweater.`;
+function say(page: Page) {
+  switch (moodFor(page)) {
     case "heat":
-      return `${weather.high}° today. The sweater is off.`;
+      return `${page.weather?.high}° today. The sweater is off.`;
     case "drop":
       return "Markets fell. Collar up.";
+    case "smug":
+      return page.streak > 0
+        ? `${page.streak}-day streak. He wore the good sweater.`
+        : "No streak yet. One game starts it.";
   }
+}
+
+const clock = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+function weatherLines({ weather }: Page) {
+  if (!weather) return [];
+  const { now, high, sky, oldSince } = weather;
+  const degrees = [
+    now !== null && `${now}°`,
+    high !== null && `${now === null ? "High" : "high"} ${high}°`,
+  ];
+  return [
+    degrees.filter(Boolean).join(", "),
+    sky,
+    oldSince && `From ${clock.format(new Date(oldSince))}`,
+  ].filter((line) => !!line);
 }
 
 type TileProps = { id: SectionId; name: string; children: ReactNode };
@@ -43,36 +66,34 @@ function Tile({ id, name, children }: TileProps) {
 
 const count = (lists: unknown[][]) => lists.flat().length;
 
-export function Hello({ edition }: { edition: Edition }) {
-  const { date, mood, weather, games, news, money, tech } = edition;
-  const [headline] = money.us;
+export function Hello({ page, edition }: { page: Page; edition: Edition }) {
+  const [first] = page.money.us;
   return (
     <>
       <TopBand />
       <header className="hello">
-        <Glob mood={mood} width={132} />
-        <h1>{weekday(date)}</h1>
-        <p>
-          {monthDay(date)}
-          <br />
-          {weather.now}°, high {weather.high}°
-          <br />
-          {weather.sky}
-        </p>
-        <p className="say">{say(edition)}</p>
+        <Glob mood={moodFor(page)} width={132} />
+        <h1>{weekday(edition.date)}</h1>
+        <p>{monthDay(edition.date)}</p>
+        {weatherLines(page).map((line) => (
+          <p className="weather" key={line}>
+            {line}
+          </p>
+        ))}
+        <p className="say">{say(page)}</p>
       </header>
       <nav className="overview" aria-label="Sections">
         <Tile id="play" name="Play">
-          {doneCount(games)}
+          {doneCount(page.results)}
         </Tile>
         <Tile id="news" name="News">
-          {count(news.map((region) => region.stories))} stories
+          {count(edition.news.map((region) => region.stories))} stories
         </Tile>
-        <Tile id="money" name={`Money, ${headline?.name}`}>
-          {headline && <Change value={headline.change} sign />}
+        <Tile id="money" name={first ? `Money, ${first.name}` : "Money"}>
+          {first ? <Change value={first.change} sign /> : "No prices"}
         </Tile>
         <Tile id="tech" name="Tech">
-          {count(tech.map((group) => group.items))} links
+          {count(edition.tech.map((group) => group.items))} links
         </Tile>
       </nav>
     </>

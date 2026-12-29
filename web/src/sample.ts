@@ -1,5 +1,13 @@
-import { addWeekdays } from "./dates.ts";
-import type { Edition, Headline, Item, Lean, Region } from "./edition.ts";
+import { addWeekdays } from "../../shared/dates.ts";
+import type {
+  Headline,
+  Item,
+  Page,
+  Quote,
+  Rating,
+  Region,
+} from "../../shared/edition.ts";
+import type { Mood } from "./view.ts";
 
 // Everything here is invented. The page says so at the top of the screen.
 
@@ -27,12 +35,12 @@ const DAYS = {
   },
 };
 
-const LEANS: Record<string, Lean> = {
+const RATINGS: Record<string, Rating> = {
   "Outlet A": "left",
-  "Outlet B": "left",
+  "Outlet B": "lean-left",
   "Outlet C": "center",
   "Outlet D": "center",
-  "Outlet E": "right",
+  "Outlet E": "lean-right",
   "Outlet F": "right",
 };
 
@@ -40,8 +48,9 @@ const story = (headlines: Record<string, string>) => ({
   headlines: Object.entries(headlines).map(
     ([outlet, text]): Headline => ({
       outlet,
-      lean: LEANS[outlet] ?? null,
+      rating: RATINGS[outlet] ?? null,
       text,
+      url: "",
     }),
   ),
 });
@@ -49,6 +58,7 @@ const story = (headlines: Record<string, string>) => ({
 const NEWS: Region[] = [
   {
     name: "World",
+    missing: [],
     stories: [
       story({
         "Outlet A":
@@ -84,6 +94,7 @@ const NEWS: Region[] = [
   },
   {
     name: "US",
+    missing: [],
     stories: [
       story({
         "Outlet A": "Rail safety bill moves ahead after years of delay",
@@ -117,6 +128,7 @@ const NEWS: Region[] = [
   },
   {
     name: "DFW",
+    missing: [],
     stories: [
       story({
         "Local 1":
@@ -172,134 +184,115 @@ const CONDITIONS = [
   { name: "Bitcoin", value: "$104,250", about: "One bitcoin" },
 ];
 
-const CALENDAR = "Release calendar";
 const UPCOMING = [
-  ["Jobs report", "How many people were hired", 4, CALENDAR],
-  ["Inflation", "How fast prices are rising", 8, CALENDAR],
-  ["Fed meeting", "Interest rate decision", 10, CALENDAR],
-  ["GDP", "How much the economy grew", 12, CALENDAR],
-  ["IPO: Sample Robotics", "First day of trading", 6, null],
+  ["Jobs report", "How many people were hired", 4],
+  ["Inflation", "How fast prices are rising", 8],
+  ["Fed meeting", "Interest rate decision", 10],
+  ["GDP", "How much the economy grew", 12],
 ] as const;
 
-const MARKET_HEADLINES: Item[] = [
-  {
-    text: "Bond yields little changed ahead of jobs data",
-    source: "Outlet G",
-  },
-  {
-    text: "Shipping group says a new route cut costs by a tenth",
-    source: "Outlet H",
-  },
-];
+const items = (...list: [text: string, source: string, detail?: string][]) =>
+  list.map(
+    ([text, source, detail]): Item => ({
+      text,
+      source,
+      url: "",
+      ...(detail && { detail }),
+    }),
+  );
 
-export function sampleEdition(mood: Edition["mood"]): Edition {
+export function samplePage(mood: Mood): Page {
   const { date, weather, us, vix, world } = DAYS[mood];
+  const quote = (name: string, change = 0, ago = 1, value = ""): Quote => ({
+    name,
+    value,
+    change,
+    day: addWeekdays(date, -ago),
+    open: false,
+    old: false,
+    url: "",
+  });
   return {
-    date,
-    mood,
-    weather,
+    today: date,
+    weather: { ...weather, oldSince: null },
     streak: 12,
-    games: [
-      {
-        id: "clumps",
-        name: "Clumps",
-        about: "16 words, 4 hidden groups",
-        done: false,
-      },
-      { id: "five", name: "Five", about: "Guess the word in six", done: true },
-      {
-        id: "where",
-        name: "Where on Glob",
-        about: "Find the country",
-        done: false,
-      },
-      {
-        id: "order",
-        name: "Before or After",
-        about: "Put events in order",
-        done: false,
-      },
-      { id: "sudoku", name: "Mini sudoku", about: "6 by 6", done: false },
-    ],
-    news: NEWS,
+    lastPlayed: date,
+    results: [{ game: "five", day: date, won: true, detail: "" }],
+    refreshing: false,
     money: {
-      us: US.map(([name, close], i) => ({ name, close, change: us[i] ?? 0 })),
-      usClosedOn: addWeekdays(date, -1),
-      vix,
-      world: WORLD.map(([name, ago], i) => ({
-        name,
-        change: world[i] ?? 0,
-        closedOn: addWeekdays(date, -ago),
+      us: US.map(([name, value], i) => quote(name, us[i], 1, value)),
+      vix: { ...vix, day: date, old: false, url: "" },
+      world: WORLD.map(([name, ago], i) => quote(name, world[i], ago)),
+      conditions: CONDITIONS.map((each) => ({
+        ...each,
+        day: date,
+        old: false,
+        url: "",
       })),
-      conditions: CONDITIONS,
-      upcoming: UPCOMING.map(([name, about, ahead, source]) => ({
+      staleSince: null,
+      upcoming: UPCOMING.map(([name, about, ahead]) => ({
         name,
         about,
         on: addWeekdays(date, ahead),
-        source,
+        url: "",
       })),
-      headlines: MARKET_HEADLINES,
     },
-    tech: [
-      {
-        name: "Startups and YC",
-        items: [
-          {
-            text: "Two-person startup sells soil sensors to city parks",
-            source: "Outlet J",
-          },
-          {
-            text: "Sample batch: 40 new companies, a third in health",
-            source: "Outlet K",
-          },
-        ],
+    edition: {
+      date,
+      news: NEWS,
+      marketHeadlines: {
+        name: "Market headlines",
+        stale: [],
+        items: items(
+          ["Bond yields little changed ahead of jobs data", "Outlet G"],
+          ["Shipping group says a new route cut costs by a tenth", "Outlet H"],
+        ),
       },
-      {
-        name: "Launches",
-        stale: {
-          what: "launches",
-          from: addWeekdays(date, -2),
-          reason: "The launch site didn’t answer today.",
+      tech: [
+        {
+          name: "Startups and YC",
+          stale: [],
+          items: items(
+            ["Two-person startup sells soil sensors to city parks", "Outlet J"],
+            ["Sample batch: 40 new companies, a third in health", "Outlet K"],
+          ),
         },
-        items: [
-          {
-            text: "Pocket scanner that turns receipts into a spreadsheet",
-            source: "Launch site",
-          },
-          {
-            text: "A calendar that only shows free time",
-            source: "Launch site",
-          },
-        ],
-      },
-      {
-        name: "Emerging tech",
-        items: [
-          {
-            text: "Lab prints a working battery on ordinary paper",
-            source: "Outlet L",
-          },
-          {
-            text: "Robot arm learns to fold laundry from ten examples",
-            source: "Outlet M",
-          },
-        ],
-      },
-      {
-        name: "Top forum posts",
-        items: [
-          {
-            text: "Show: I built a weather station from a broken fan",
-            source: "Forum",
-            detail: "412 points · 188 comments",
-          },
-          {
-            text: "Why my database is just a text file",
-            source: "Forum",
-            detail: "350 points · 241 comments",
-          },
-        ],
-      },
-    ],
+        {
+          name: "Launches",
+          stale: [{ source: "Launch site", from: addWeekdays(date, -2) }],
+          items: items(
+            [
+              "Pocket scanner that turns receipts into a spreadsheet",
+              "Launch site",
+            ],
+            ["A calendar that only shows free time", "Launch site"],
+          ),
+        },
+        {
+          name: "Emerging tech",
+          stale: [],
+          items: items(
+            ["Lab prints a working battery on ordinary paper", "Outlet L"],
+            ["Robot arm learns to fold laundry from ten examples", "Outlet M"],
+          ),
+        },
+        {
+          name: "Top Hacker News",
+          stale: [],
+          items: items(
+            [
+              "Show: I built a weather station from a broken fan",
+              "Forum",
+              "412 points · 188 comments",
+            ],
+            [
+              "Why my database is just a text file",
+              "Forum",
+              "350 points · 241 comments",
+            ],
+          ),
+        },
+      ],
+    },
   };
 }

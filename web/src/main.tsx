@@ -11,3 +11,8 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 );
+
+// Not in development, where it would keep serving old files.
+if (import.meta.env.PROD) {
+  navigator.serviceWorker?.register("/sw.js").catch(console.warn);
+}

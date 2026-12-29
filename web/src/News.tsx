@@ -1,29 +1,32 @@
+import { weekday } from "../../shared/dates.ts";
 import {
   bySpread,
   type Headline,
-  type Lean,
   oneSided,
+  type Rating,
   type Region,
   type Story,
-} from "./edition.ts";
-import { Arrow, LeanMark } from "./icons.tsx";
+} from "../../shared/edition.ts";
+import { Arrow, RatingMark } from "./icons.tsx";
 import { SourceLink } from "./items.tsx";
 import { Group, groupId, Section } from "./Section.tsx";
 
-const LEAN_NAMES: Record<Lean, string> = {
-  left: "Leans left",
+const RATING_NAMES: Record<Rating, string> = {
+  left: "Left",
+  "lean-left": "Leans left",
   center: "Center",
-  right: "Leans right",
+  "lean-right": "Leans right",
+  right: "Right",
 };
 
 function HeadlineLink({ headline }: { headline: Headline }) {
-  const { outlet, lean, text } = headline;
+  const { outlet, rating, text, url } = headline;
   return (
-    <SourceLink source={outlet}>
+    <SourceLink source={outlet} url={url}>
       <span className="headline">{text}</span>
       <span className="leaning">
-        {lean && <LeanMark lean={lean} />}
-        <b>{lean ? LEAN_NAMES[lean] : "Not rated"}</b>
+        {rating && <RatingMark rating={rating} />}
+        <b>{rating ? RATING_NAMES[rating] : "Not rated"}</b>
         {outlet}
         <Arrow />
       </span>
@@ -62,7 +65,7 @@ export function News({ regions }: { regions: Region[] }) {
         </nav>
       )}
     >
-      {regions.map(({ name, stories }) => (
+      {regions.map(({ name, stories, missing }) => (
         <Group
           key={name}
           section="news"
@@ -72,6 +75,20 @@ export function News({ regions }: { regions: Region[] }) {
           {stories.map((story) => (
             <StoryCard key={story.headlines[0]?.text} story={story} />
           ))}
+          {stories.length === 0 && (
+            <p className="card">No stories this morning.</p>
+          )}
+          {missing.length > 0 && (
+            <p className="missing">
+              No answer this morning from{" "}
+              {missing
+                .map(({ source, from }) =>
+                  from ? `${source} (last heard ${weekday(from)})` : source,
+                )
+                .join(", ")}
+              .
+            </p>
+          )}
         </Group>
       ))}
     </Section>

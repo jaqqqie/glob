@@ -1,4 +1,4 @@
-import type { Game, Lean } from "./edition.ts";
+import type { GameId, Rating } from "../../shared/edition.ts";
 
 export function Arrow() {
   return (
@@ -56,10 +56,16 @@ export function Change({ value, sign }: { value: number; sign?: boolean }) {
   );
 }
 
-const BALL: Record<Lean, number> = { left: 5, center: 17, right: 29 };
+const BALL: Record<Rating, number> = {
+  left: 5,
+  "lean-left": 11,
+  center: 17,
+  "lean-right": 23,
+  right: 29,
+};
 
 /** A golf ball on a line: where it sits is where the outlet leans. */
-export function LeanMark({ lean }: { lean: Lean }) {
+export function RatingMark({ rating }: { rating: Rating }) {
   return (
     <svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true">
       <path
@@ -67,7 +73,7 @@ export function LeanMark({ lean }: { lean: Lean }) {
         stroke="currentColor"
         strokeWidth="1.5"
       />
-      <circle cx={BALL[lean]} cy="6" r="5" fill="currentColor" />
+      <circle cx={BALL[rating]} cy="6" r="5" fill="currentColor" />
     </svg>
   );
 }
@@ -85,7 +91,7 @@ const grid = (columns: number, step: number, size: number, shades: number[]) =>
     ],
   );
 
-const BLOCKS: Record<Exclude<Game["id"], "where">, Block[]> = {
+const BLOCKS: Record<Exclude<GameId, "where">, Block[]> = {
   clumps: grid(
     4,
     10,
@@ -105,7 +111,7 @@ const BLOCKS: Record<Exclude<Game["id"], "where">, Block[]> = {
   sudoku: grid(3, 13, 11.5, [1, 0.3, 0.3, 0.3, 1, 1, 0.3, 1, 0.3]),
 };
 
-export function GameIcon({ id }: { id: Game["id"] }) {
+export function GameIcon({ id }: { id: GameId }) {
   return (
     <svg
       width="50"
