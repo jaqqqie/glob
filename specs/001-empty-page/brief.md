@@ -63,7 +63,7 @@ These need your admin login or password, or your phone:
 - [x] Review: five findings, all fixed; each failure case re-tested
 - [x] User: certificates on, operator set, then `scripts/install-server` again (A1)
 - [x] User: add to home screen (A2)
-- [ ] User: reboot (A4)
+- [x] User: reboot (A4)
 
 ### Changed after approval
 
