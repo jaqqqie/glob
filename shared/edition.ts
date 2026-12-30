@@ -11,7 +11,14 @@ export type Headline = {
   text: string;
   url: string;
 };
-export type Story = { headlines: Headline[] };
+/** What Claude wrote about a story, from its headlines and blurbs. */
+export type Written = {
+  headline: string;
+  synopsis: string;
+  /** How the outlets' accounts conflict, if they do. */
+  differ: string | null;
+};
+export type Story = { headlines: Headline[]; written?: Written };
 export type Region = {
   name: string;
   stories: Story[];
@@ -29,12 +36,13 @@ export type Item = {
 export type Stale = { source: string; from: Day | null };
 export type ItemGroup = { name: string; items: Item[]; stale: Stale[] };
 
-/** One morning's reading. Made once, then never changed. */
+/** One morning's reading. Its stories are chosen once; only missing synopses can be added later. */
 export type Edition = {
   date: Day;
   news: Region[];
   tech: ItemGroup[];
-  marketHeadlines: ItemGroup;
+  /** Missing from editions made before 2026-12-31. */
+  business?: Region;
 };
 
 export type Weather = {
@@ -109,19 +117,24 @@ const place = (rating: Rating | null) =>
 export const bySpread = (headlines: Headline[]) =>
   headlines.toSorted((a, b) => place(a.rating) - place(b.rating));
 
-/** The label for a story only one outlet or one side carries, or null when there is nothing to point out. */
-export function oneSided({ headlines }: Story): string | null {
-  const [first, ...others] = headlines;
-  if (!first) return null;
-  if (others.length === 0) return `Only ${first.outlet} has this`;
-  if (first.rating === null) return null;
-  const sided = side(first.rating);
-  // An unrated outlet beside a left one means "only left-leaning" can't be claimed.
-  if (
-    sided === "center" ||
-    others.some((h) => h.rating === null || side(h.rating) !== sided)
-  ) {
-    return null;
-  }
-  return `Only ${sided}-leaning outlets have this`;
+/** Where a story's outlets lean: "2 on the left, 1 center". Says so when they are all on one side. */
+export function spread(headlines: Headline[]): string {
+  const count = { left: 0, center: 0, right: 0, unrated: 0 };
+  for (const { rating } of headlines)
+    count[rating ? side(rating) : "unrated"]++;
+  const all = headlines.length;
+  if (count.left === all) return "all on the left";
+  if (count.right === all) return "all on the right";
+  return [
+    count.left && `${count.left} on the left`,
+    count.center && `${count.center} center`,
+    count.right && `${count.right} on the right`,
+    count.unrated && `${count.unrated} not rated`,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
+
+/** The outlet whose own headline stands in when nothing was written: one in the center, if there is one. */
+export const standIn = (headlines: Headline[]) =>
+  headlines.find((headline) => headline.rating === "center") ?? headlines[0];

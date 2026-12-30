@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { addWeekdays, dayIn, daysBetween } from "./dates.ts";
-import { bySpread, oneSided, type Rating } from "./edition.ts";
+import { bySpread, type Rating, spread, standIn } from "./edition.ts";
 
 const story = (...ratings: (Rating | null)[]) => ({
   headlines: ratings.map((rating, i) => ({
@@ -11,21 +11,21 @@ const story = (...ratings: (Rating | null)[]) => ({
   })),
 });
 
-test("a story carried by one side only is labelled", () => {
-  expect(oneSided(story("left", "lean-left"))).toMatch(/left-leaning/);
-  expect(oneSided(story("right", "lean-right"))).toMatch(/right-leaning/);
-  expect(oneSided(story("right"))).toMatch(/Paper 0/);
-  expect(oneSided(story("center"))).toMatch(/Paper 0/);
-  expect(oneSided(story(null))).toMatch(/Paper 0/);
+test("where the outlets lean is counted, and said plainly when it is one side", () => {
+  const of = (...ratings: (Rating | null)[]) =>
+    spread(story(...ratings).headlines);
+  expect(of("left", "lean-left", "center", "right", null)).toBe(
+    "2 on the left, 1 center, 1 on the right, 1 not rated",
+  );
+  expect(of("left", "lean-left")).toBe("all on the left");
+  expect(of("right", "lean-right")).toBe("all on the right");
+  // An outlet nobody has rated could be on the other side.
+  expect(of("left", null)).toBe("1 on the left, 1 not rated");
 });
 
-test("a story is not called one-sided when that can't be claimed", () => {
-  expect(oneSided(story("left", "right"))).toBeNull();
-  expect(oneSided(story("lean-left", "center"))).toBeNull();
-  expect(oneSided(story("center", "center"))).toBeNull();
-  expect(oneSided(story("left", null))).toBeNull();
-  expect(oneSided(story(null, "right"))).toBeNull();
-  expect(oneSided(story(null, null))).toBeNull();
+test("without a synopsis, an outlet in the center speaks for the story", () => {
+  expect(standIn(story("left", "center").headlines)?.outlet).toBe("Paper 1");
+  expect(standIn(story("left", "right").headlines)?.outlet).toBe("Paper 0");
 });
 
 test("headlines run left to right, unrated last", () => {

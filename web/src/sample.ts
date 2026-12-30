@@ -6,6 +6,7 @@ import type {
   Quote,
   Rating,
   Region,
+  Story,
 } from "../../shared/edition.ts";
 import type { Mood } from "./view.ts";
 
@@ -44,7 +45,11 @@ const RATINGS: Record<string, Rating> = {
   "Outlet F": "right",
 };
 
-const story = (headlines: Record<string, string>) => ({
+const story = (
+  headlines: Record<string, string>,
+  [headline, synopsis, differ = null]: [string, string, (string | null)?],
+): Story => ({
+  written: { headline, synopsis, differ },
   headlines: Object.entries(headlines).map(
     ([outlet, text]): Headline => ({
       outlet,
@@ -60,97 +65,208 @@ const NEWS: Region[] = [
     name: "World",
     missing: [],
     stories: [
-      story({
-        "Outlet A":
-          "Fishing deal signed as campaigners warn quotas are still too high",
-        "Outlet C":
-          "Eleven coastal nations agree to shared fishing limits after two years of talks",
-        "Outlet D":
-          "Fishing-limits treaty signed; enforcement starts in spring",
-        "Outlet E": "Fishing boats face new limits under eleven-nation treaty",
-      }),
-      story({
-        "Outlet B":
-          "Island ferry returns after six months, with fares up a third",
-        "Outlet C":
-          "Ferry between two island capitals restarts after six-month shutdown",
-        "Outlet F": "Island ferry back in service after safety overhaul",
-      }),
-      story({
-        "Outlet A": "Turnout hits record in northern regional vote",
-        "Outlet D":
-          "Northern regional election draws record turnout, officials say",
-        "Outlet E": "Record numbers vote in northern region; count continues",
-      }),
-      story({
-        "Outlet E": "Farm levy protest blocks port roads for a third day",
-        "Outlet F": "Farmers vow to stay at port gates until levy is dropped",
-      }),
-      story({
-        "Outlet A": "Museum returns carved doors taken a century ago",
-        "Outlet B": "After a century, carved doors go home",
-      }),
+      story(
+        {
+          "Outlet A":
+            "Fishing deal signed as campaigners warn quotas are still too high",
+          "Outlet C":
+            "Eleven coastal nations agree to shared fishing limits after two years of talks",
+          "Outlet D":
+            "Fishing-limits treaty signed; enforcement starts in spring",
+          "Outlet E":
+            "Fishing boats face new limits under eleven-nation treaty",
+        },
+        [
+          "Eleven nations agree to shared fishing limits",
+          "Eleven coastal nations signed a treaty setting shared limits on fishing after two years of talks. Enforcement starts in spring. Campaigners say the quotas are still too high.",
+        ],
+      ),
+      story(
+        {
+          "Outlet B":
+            "Island ferry returns after six months, with fares up a third",
+          "Outlet C":
+            "Ferry between two island capitals restarts after six-month shutdown",
+          "Outlet F": "Island ferry back in service after safety overhaul",
+        },
+        [
+          "Ferry between island capitals restarts after six months",
+          "The ferry linking two island capitals is running again after a safety overhaul. Fares are up by a third.",
+        ],
+      ),
+      story(
+        {
+          "Outlet A": "Turnout hits record in northern regional vote",
+          "Outlet D":
+            "Northern regional election draws record turnout, officials say",
+          "Outlet E": "Record numbers vote in northern region; count continues",
+        },
+        [
+          "Record turnout in northern regional election",
+          "Officials say a record share of voters took part in the northern regional election. Counting continues.",
+        ],
+      ),
+      story(
+        {
+          "Outlet E": "Farm levy protest blocks port roads for a third day",
+          "Outlet F": "Farmers vow to stay at port gates until levy is dropped",
+        },
+        [
+          "Farmers block port roads over levy for third day",
+          "Farmers are blocking roads to the port for a third day. They say they will stay until a farm levy is dropped.",
+        ],
+      ),
+      story(
+        {
+          "Outlet A": "Museum returns carved doors taken a century ago",
+          "Outlet B": "After a century, carved doors go home",
+        },
+        [
+          "Museum returns carved doors after a century",
+          "A museum has returned a pair of carved doors that were taken about a century ago.",
+        ],
+      ),
     ],
   },
   {
     name: "US",
     missing: [],
     stories: [
-      story({
-        "Outlet A": "Rail safety bill moves ahead after years of delay",
-        "Outlet C":
-          "Senate panel sends rail safety bill to a full vote, 14 to 9",
-        "Outlet D": "Rail safety bill clears committee",
-        "Outlet E":
-          "Rail safety bill advances; freight companies warn of higher costs",
-        "Outlet F": "Panel passes rail bill over cost objections",
-      }),
-      story({
-        "Outlet B": "Residents press court to keep limits on drone flights",
-        "Outlet D": "Court hears arguments over state limits on drone flights",
-        "Outlet E": "Drone operators ask court to strike down state limits",
-      }),
-      story({
-        "Outlet A": "Outdoor workers gain smoke protections in three states",
-        "Outlet C":
-          "Wildfire smoke rules for outdoor workers take effect in three states",
-        "Outlet F": "New smoke rules hit builders and farms in three states",
-      }),
-      story({
-        "Outlet C": "National parks to test timed entry at six more sites",
-        "Outlet E": "Six more national parks will require timed entry",
-      }),
-      story({
-        "Outlet F":
-          "Audit finds gaps in how federal offices track lease spending",
-      }),
+      story(
+        {
+          "Outlet A": "Rail safety bill moves ahead after years of delay",
+          "Outlet C":
+            "Senate panel sends rail safety bill to a full vote, 14 to 9",
+          "Outlet D": "Rail safety bill clears committee",
+          "Outlet E":
+            "Rail safety bill advances; freight companies warn of higher costs",
+          "Outlet F": "Panel passes rail bill over cost objections",
+        },
+        [
+          "Rail safety bill clears Senate panel",
+          "A Senate panel voted to send a rail safety bill to a full vote after years of delay. Freight companies warn that it would raise costs.",
+          "Outlet C reports the vote as 14 to 9, while Outlet F says it was 13 to 10.",
+        ],
+      ),
+      story(
+        {
+          "Outlet B": "Residents press court to keep limits on drone flights",
+          "Outlet D":
+            "Court hears arguments over state limits on drone flights",
+          "Outlet E": "Drone operators ask court to strike down state limits",
+        },
+        [
+          "Court hears challenge to state drone limits",
+          "A court heard arguments over state limits on drone flights. Drone operators want the limits struck down, and residents want them kept.",
+        ],
+      ),
+      story(
+        {
+          "Outlet A": "Outdoor workers gain smoke protections in three states",
+          "Outlet C":
+            "Wildfire smoke rules for outdoor workers take effect in three states",
+          "Outlet F": "New smoke rules hit builders and farms in three states",
+        },
+        [
+          "Smoke rules for outdoor workers begin in three states",
+          "New rules protecting outdoor workers from wildfire smoke took effect in three states. They cover builders and farms.",
+        ],
+      ),
+      story(
+        {
+          "Outlet C": "National parks to test timed entry at six more sites",
+          "Outlet E": "Six more national parks will require timed entry",
+        },
+        [
+          "Six more national parks to require timed entry",
+          "Visitors to six more national parks will need a timed entry slot as part of a test.",
+        ],
+      ),
+      story(
+        {
+          "Outlet F":
+            "Audit finds gaps in how federal offices track lease spending",
+        },
+        [
+          "Audit finds gaps in federal lease tracking",
+          "An audit found gaps in how federal offices track what they spend on leases.",
+        ],
+      ),
     ],
   },
   {
     name: "DFW",
     missing: [],
     stories: [
-      story({
-        "Local 1":
-          "Rail extension will open two weeks early, transit agency says",
-        "Local 2": "New rail stations to open ahead of schedule",
-      }),
-      story({
-        "Local 1":
-          "Three cities move to twice-weekly watering as lake levels drop",
-        "Local 2": "Watering limits begin Monday in three cities",
-      }),
-      story({
-        "Local 1": "School district weighs later start time for middle schools",
-      }),
-      story({
-        "Local 2": "Overnight interchange closures planned through Friday",
-      }),
-      story({
-        "Local 1": "Century-old theater reopens with pay-what-you-can week",
-      }),
+      story(
+        {
+          "Local 1":
+            "Rail extension will open two weeks early, transit agency says",
+          "Local 2": "New rail stations to open ahead of schedule",
+        },
+        [
+          "Rail extension to open two weeks early",
+          "New rail stations will open two weeks ahead of schedule, the transit agency says.",
+        ],
+      ),
+      story(
+        {
+          "Local 1":
+            "Three cities move to twice-weekly watering as lake levels drop",
+          "Local 2": "Watering limits begin Monday in three cities",
+        },
+        [
+          "Three cities limit watering as lakes drop",
+          "Three cities are moving to twice-weekly watering as lake levels fall. The limits begin Monday.",
+        ],
+      ),
+      story(
+        {
+          "Local 1":
+            "School district weighs later start time for middle schools",
+        },
+        [
+          "District considers later start for middle schools",
+          "A school district is considering a later start time for its middle schools.",
+        ],
+      ),
+      story(
+        {
+          "Local 2": "Overnight interchange closures planned through Friday",
+        },
+        [
+          "Overnight interchange closures through Friday",
+          "An interchange will be closed overnight through Friday.",
+        ],
+      ),
+      story(
+        {
+          "Local 1": "Century-old theater reopens with pay-what-you-can week",
+        },
+        [
+          "Century-old theater reopens",
+          "A century-old theater has reopened with a week of pay-what-you-can tickets.",
+        ],
+      ),
     ],
   },
+];
+
+const BUSINESS: Story[] = [
+  story(
+    {
+      "Outlet C": "Hiring slows for a third month",
+      "Outlet G": "Employers add fewer jobs than expected",
+    },
+    [
+      "Hiring slows for a third month",
+      "Employers added fewer jobs than economists expected, the third slower month in a row. Wages rose at the same pace as before.",
+    ],
+  ),
+  story({ "Outlet H": "Shipping group says new route cuts costs by a tenth" }, [
+    "Shipping group cuts costs with new route",
+    "A shipping group says a new route has lowered its costs by a tenth.",
+  ]),
 ];
 
 const US = [
@@ -240,14 +356,7 @@ export function samplePage(mood: Mood): Page {
     edition: {
       date,
       news: NEWS,
-      marketHeadlines: {
-        name: "Market headlines",
-        stale: [],
-        items: items(
-          ["Bond yields little changed ahead of jobs data", "Outlet G"],
-          ["Shipping group says a new route cut costs by a tenth", "Outlet H"],
-        ),
-      },
+      business: { name: "Top stories", stories: BUSINESS, missing: [] },
       tech: [
         {
           name: "Startups and YC",

@@ -8,6 +8,8 @@ StartLimitIntervalSec=0
 # The release scripts/deploy last switched to, never a checkout.
 WorkingDirectory=%h/.local/share/glob/current
 ExecStart=%h/.local/share/mise/installs/node/24/bin/node server/index.ts
+# Optional: CLAUDE_CODE_OAUTH_TOKEN, from `claude setup-token`. Without it, the owner's own sign-in is used.
+EnvironmentFile=-%h/.local/share/glob/.env
 Restart=always
 RestartSec=5
 

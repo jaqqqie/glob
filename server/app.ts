@@ -16,6 +16,9 @@ import {
 } from "./results.ts";
 import { readWeather } from "./weather.ts";
 
+/** An app left open since before 2026-12-31 goes blank without this. Can go from February 2027. */
+const OLD_APP = { marketHeadlines: { name: "", items: [], stale: [] } };
+
 export type AppOptions = {
   dist: string;
   db: DatabaseSync;
@@ -30,10 +33,11 @@ export function createApp({ dist, db, refresh = () => false }: AppOptions) {
     const now = Date.now();
     const today = dayIn(new Date(now));
     const refreshing = refresh();
+    const edition = latestEdition(db);
     c.header("Cache-Control", "no-store");
     return c.json<Page>({
       today,
-      edition: latestEdition(db),
+      edition: edition && { ...OLD_APP, ...edition },
       weather: readWeather(db, now),
       money: readMoney(db, now),
       streak: streak(db, today),

@@ -28,10 +28,13 @@ Each line is roughly one `/leanflow:quick` brief. Every milestone leaves somethi
 - [x] Keep an eye on: Fed, inflation, jobs and GDP dates, plus market headlines
 - [ ] IPO calendar (needs a source, see `sources.md`)
 
+## M5: Worth reading
+- [x] Synopses for every story, business news in Money, a newspaper look
+- [ ] Games closer to the originals: flipping tiles, a proper keyboard, group colours, drag to reorder
+
 ## Later
 - [x] Where on Glob, Before or After, Mini sudoku
 - [ ] More Clumps puzzles before 2027-01-28, when the first 30 start over
 - [ ] 2028 dates in `server/calendar.ts`, once published (around October 2027)
-- [ ] AI experiment: "agree / differ" summaries, checked against the original headlines before being trusted
 - [ ] YC company spotlight
 - [ ] Sports edition (ESPN feeds tested and working on 2026-12-28)

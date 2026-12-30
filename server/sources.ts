@@ -9,7 +9,7 @@ export type Section =
   | "Startups and YC"
   | "Launches"
   | "Emerging tech"
-  | "Markets";
+  | "Business";
 
 export type Source = {
   id: string;
@@ -33,10 +33,12 @@ export const RATINGS: Record<string, Rating> = {
   "Al Jazeera": "lean-left",
   BBC: "center",
   "CBS News": "lean-left",
+  CNBC: "lean-left",
   DW: "center",
   "Fox News": "right",
   NPR: "lean-left",
   "New York Post": "right",
+  "New York Times": "lean-left",
   "PBS NewsHour": "lean-left",
   "Texas Tribune": "lean-left",
   "The Hill": "center",
@@ -219,15 +221,52 @@ export const SOURCES: Source[] = [
   feed(
     "cnbc",
     "CNBC",
-    "Markets",
+    "Business",
     "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",
   ),
   feed(
     "wsj-markets",
     "Wall Street Journal",
-    "Markets",
+    "Business",
     "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain",
   ),
+  feed(
+    "wsj-business",
+    "Wall Street Journal",
+    "Business",
+    "https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness",
+  ),
+  feed(
+    "wsj-economy",
+    "Wall Street Journal",
+    "Business",
+    "https://feeds.content.dowjones.io/public/rss/socialeconomyfeed",
+  ),
+  feed(
+    "nyt-business",
+    "New York Times",
+    "Business",
+    "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
+  ),
+  feed(
+    "nyt-economy",
+    "New York Times",
+    "Business",
+    "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml",
+  ),
+  feed(
+    "cnbc-economy",
+    "CNBC",
+    "Business",
+    "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258",
+  ),
+  feed(
+    "bbc-business",
+    "BBC",
+    "Business",
+    "https://feeds.bbci.co.uk/news/business/rss.xml",
+  ),
+  feed("npr-business", "NPR", "Business", "https://feeds.npr.org/1017/rss.xml"),
 ];
 
 const OPINION_LINK =
@@ -242,6 +281,6 @@ export const isOpinion = (item: FeedItem) =>
 
 /** Round-ups and streams mention many stories, so they would glue unrelated ones together. */
 export const isRoundup = (item: FeedItem) =>
-  /top headlines|\. And, |news wrap|week in (pictures|review)|morning (briefing|newsletter)|live updates|^watch( live)?:|quiz\b|photos of the/i.test(
+  /top headlines|\. And, |news wrap|week in (pictures|review)|morning (briefing|newsletter)|live updates|^watch( live)?:|quiz\b|market talk|photos of the/i.test(
     item.title,
   );

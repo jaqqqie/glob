@@ -21,6 +21,28 @@ export function Arrow() {
   );
 }
 
+/** Points down on something folded, and up once it is open. */
+export function Chevron() {
+  return (
+    <svg
+      className="chevron"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 5.5l5 5 5-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function Tick() {
   return (
     <svg width="15" height="13" viewBox="-19 -15 38 30" aria-hidden="true">

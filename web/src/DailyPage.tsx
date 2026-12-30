@@ -17,12 +17,8 @@ export function DailyPage({ page, edition, onOpen }: Props) {
     <>
       <Hello page={page} edition={edition} />
       <Play results={page.results} onOpen={onOpen} />
-      <News regions={edition.news} />
-      <Money
-        money={page.money}
-        headlines={edition.marketHeadlines}
-        today={edition.date}
-      />
+      <News regions={edition.news} date={edition.date} today={page.today} />
+      <Money money={page.money} business={edition.business} />
       <Tech groups={edition.tech} today={edition.date} />
       <footer className="foot">
         <div className="end">

@@ -46,27 +46,39 @@ function useCurrentGroup(section: RefObject<HTMLElement | null>) {
   return current;
 }
 
+/** The yarn that edges a section's band where there is no panel to frame it. */
+const TRIMS: Record<SectionId, string> = {
+  play: "var(--yarn-orange)",
+  news: "var(--yarn-blue)",
+  money: "var(--yarn-berry)",
+  tech: "var(--yarn-leaf)",
+};
+
 type SectionProps = {
   id: SectionId;
   name: string;
+  /** For reading: plain paper between knitted bands, instead of a coloured panel. */
+  paper?: boolean;
   /** What sits beside the name. By default, the current group. */
   beside?: (current: string | undefined) => ReactNode;
   children: ReactNode;
 };
 
-export function Section({ id, name, beside, children }: SectionProps) {
+export function Section({ id, name, paper, beside, children }: SectionProps) {
   const ref = useRef<HTMLElement>(null);
   const current = useCurrentGroup(ref);
   const pattern = PATTERNS[id];
   return (
-    <section className={`panel ${id}`} id={id} ref={ref}>
+    <section className={`${paper ? "paper" : "panel"} ${id}`} id={id} ref={ref}>
+      {paper && <Rib color={TRIMS[id]} height={10} />}
       <Band of={pattern} height={pattern.height} />
+      {paper && <Rib color={TRIMS[id]} height={10} />}
       <div className="tab">
         <KnitHeading text={name} />
         {beside ? beside(current) : <span className="now">{current}</span>}
       </div>
-      <div className="panel-body">{children}</div>
-      <Rib color="var(--band)" height={16} />
+      <div className={paper ? "paper-body" : "panel-body"}>{children}</div>
+      {!paper && <Rib color="var(--band)" height={16} />}
     </section>
   );
 }
@@ -74,16 +86,14 @@ export function Section({ id, name, beside, children }: SectionProps) {
 type GroupProps = {
   section: SectionId;
   name: string;
-  count?: string;
   children: ReactNode;
 };
 
-export function Group({ section, name, count, children }: GroupProps) {
+export function Group({ section, name, children }: GroupProps) {
   return (
     <>
       <div className="group-head" data-group={name} id={groupId(section, name)}>
         <h3>{name}</h3>
-        {count && <small>{count}</small>}
       </div>
       {children}
     </>

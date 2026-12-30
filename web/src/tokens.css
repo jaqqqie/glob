@@ -8,6 +8,11 @@
   --focus: light-dark(#1667d9, #9cc7ff);
   --strip: #26272b;
 
+  /* For reading: text, quieter text and hairlines on plain paper. */
+  --read: light-dark(#1c211e, #e8e6dc);
+  --quiet: light-dark(#56605a, #a9b2ab);
+  --hair: light-dark(#1c211e26, #e8e6dc2e);
+
   /* Yarns, for knit patterns and trims only. */
   --yarn-green: light-dark(#0d5b3a, #0c4b31);
   --yarn-leaf: #2f8a5c;

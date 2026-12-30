@@ -6,6 +6,7 @@ import type {
   ItemGroup,
   Region,
   Stale,
+  Story,
 } from "../shared/edition.ts";
 import { HACKER_NEWS } from "./collect.ts";
 import {
@@ -19,6 +20,8 @@ import { RATINGS, type Section, SOURCES, type Source } from "./sources.ts";
 
 const HOUR = 3600_000;
 const STORIES = 5;
+/** How many business stories to show when there is no writer to choose them. */
+const BUSINESS_FALLBACK = 6;
 
 type Row = {
   url: string;
@@ -182,6 +185,10 @@ function news(db: DatabaseSync, now: number): Region[] {
   ];
 }
 
+/** More than the page has room for: which matter to the economy is a judgment, made by the writer. */
+export const businessChoices = (db: DatabaseSync, now: number): Story[] =>
+  pick(groupItems(newsItems(db, inSection("Business"), now)), 24).map(toStory);
+
 type Listed = { id: string; outlet: string; withSummary?: boolean };
 
 /** The newest or highest ranked few items, taking turns between outlets so a busy one doesn't fill the list. */
@@ -241,13 +248,10 @@ export function makeEdition(db: DatabaseSync, now: number): Edition {
         true,
       ),
     ],
-    marketHeadlines: itemGroup(
-      db,
-      "Market headlines",
-      inSection("Markets"),
-      now,
-      4,
-    ),
+    business: {
+      ...region(db, "Top stories", inSection("Business"), []),
+      stories: businessChoices(db, now).slice(0, BUSINESS_FALLBACK),
+    },
   };
 }
 
@@ -269,8 +273,24 @@ export function saveEdition(db: DatabaseSync, edition: Edition, now: number) {
   ).run(edition.date, now, JSON.stringify(edition));
 }
 
-export const hasEdition = (db: DatabaseSync, date: Day) =>
-  db.prepare("SELECT 1 FROM editions WHERE date = ?").get(date) !== undefined;
+/** Only adds what was written. Which stories an edition has never changes. */
+export function updateEdition(db: DatabaseSync, edition: Edition) {
+  db.prepare("UPDATE editions SET body = ? WHERE date = ?").run(
+    JSON.stringify(edition),
+    edition.date,
+  );
+}
+
+export function editionOf(db: DatabaseSync, date: Day) {
+  const row = db
+    .prepare("SELECT made_at, body FROM editions WHERE date = ?")
+    .get(date);
+  if (!row) return null;
+  return {
+    madeAt: Number(row.made_at),
+    edition: JSON.parse(String(row.body)) as Edition,
+  };
+}
 
 export function latestEdition(db: DatabaseSync): Edition | null {
   const row = db

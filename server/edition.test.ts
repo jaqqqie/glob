@@ -11,6 +11,11 @@ import { isOpinion, SOURCES } from "./sources.ts";
 const MORNING = new Date(2026, 11, 29, 6, 0);
 const now = MORNING.getTime();
 
+/** Stands in for Claude, which no test may call. */
+const silent = async () => {
+  throw new Error("no writer");
+};
+
 let db: DatabaseSync;
 beforeEach(() => {
   db = openDb(":memory:");
@@ -206,7 +211,7 @@ test("Hacker News items link to the article, or to the talk when there is none",
 });
 
 test("the edition is made once, after 5:30, and doesn't change", async () => {
-  const schedule = new Schedule(db, feeds());
+  const schedule = new Schedule(db, feeds(), silent);
   await schedule.tick(new Date(2026, 11, 29, 4, 0));
   expect(latestEdition(db)).toBeNull();
   await schedule.tick(new Date(2026, 11, 29, 5, 31));
@@ -218,10 +223,14 @@ test("the edition is made once, after 5:30, and doesn't change", async () => {
 
 test("with no connection it tries again later instead of saving an empty edition", async () => {
   let online = false;
-  const schedule = new Schedule(db, async (url) => {
-    if (!online) throw new Error("offline");
-    return feeds()(url);
-  });
+  const schedule = new Schedule(
+    db,
+    async (url) => {
+      if (!online) throw new Error("offline");
+      return feeds()(url);
+    },
+    silent,
+  );
   await schedule.tick(MORNING);
   expect(latestEdition(db)).toBeNull();
   online = true;
@@ -266,10 +275,14 @@ test("a ranked list leaves out what has dropped off it", async () => {
 
 test("a connection lost at 5:30 doesn't turn yesterday's news into today's", async () => {
   let online = true;
-  const schedule = new Schedule(db, async (url) => {
-    if (!online) throw new Error("offline");
-    return feeds()(url);
-  });
+  const schedule = new Schedule(
+    db,
+    async (url) => {
+      if (!online) throw new Error("offline");
+      return feeds()(url);
+    },
+    silent,
+  );
   await schedule.tick(new Date(2026, 11, 29, 1, 0));
   online = false;
   await schedule.tick(new Date(2026, 11, 29, 5, 31));

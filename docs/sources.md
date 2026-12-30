@@ -11,7 +11,7 @@ that it is guaranteed. Exact URLs are in `server/sources.ts`, `money.ts` and `we
 | World and US | Reuters | Only through a Google News search feed; links pass through Google |
 | DFW | WFAA, Fox 4 | RSS |
 | Texas | Texas Tribune | RSS; newest item was 4 days old (holiday week) |
-| Money | CNBC, Wall Street Journal markets headlines | RSS. MarketWatch works too, but is mostly personal finance advice |
+| Money | CNBC, Wall Street Journal, New York Times, BBC and NPR business and economy headlines | RSS. MarketWatch works too, but is mostly personal finance advice |
 | Money | Yahoo Finance: 14 US and world indexes, 10-year yield, oil, gold, EUR/USD, Bitcoin | Unofficial; can change without notice. All 19 returned a price |
 | Money | Federal Reserve meeting calendar | Web page; entered by hand, same file |
 | Money | White House schedule of 2027 economic releases (jobs, inflation, GDP) | PDF, once a year; entered by hand in `server/calendar.ts` |

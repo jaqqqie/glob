@@ -93,11 +93,11 @@ test("tiles and region buttons jump, with the name and sample strip in view", as
 test("the current group follows the scroll", async ({ page }) => {
   await page.goto("/?day=smug");
   const now = page.locator("#money .now");
-  await expect(now).toHaveText("US today");
-  await page.locator("#money-conditions").evaluate((el) => el.scrollIntoView());
-  await expect(now).toHaveText("Conditions");
+  await expect(now).toHaveText("Top stories");
+  await page.locator("#money-prices").evaluate((el) => el.scrollIntoView());
+  await expect(now).toHaveText("Prices");
   await page.locator("#money").evaluate((el) => el.scrollIntoView());
-  await expect(now).toHaveText("US today");
+  await expect(now).toHaveText("Top stories");
 });
 
 test("the last group is named at the end of the page", async ({ page }) => {
@@ -113,7 +113,8 @@ test("the last group is named at the end of the page", async ({ page }) => {
 test("a sample story with nowhere to go says so", async ({ page }) => {
   await page.goto("/?day=smug");
   const note = page.getByRole("status");
-  await page.locator("#news .item").first().click();
+  await page.locator("#news summary").first().click();
+  await page.locator("#news .report").first().click();
   await expect(note).toContainText("Outlet A");
 });
 

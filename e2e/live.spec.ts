@@ -25,9 +25,12 @@ test("real headlines open their source, with no sample strip", async ({
   page,
 }) => {
   await page.goto("/");
-  const first = page.locator("#news a.item").first();
+  const first = page.locator("#news a.report, #news a.solo").first();
   await expect(first).toHaveAttribute("href", "https://example.com/story");
   await expect(first).toHaveAttribute("target", "_blank");
+  await expect(first).toBeHidden();
+  await page.locator("#news summary").first().click();
+  await expect(first).toBeVisible();
   await expect(page.locator(".strip")).toHaveCount(0);
 });
 
@@ -44,7 +47,7 @@ test("before the day's edition is made, the last one is a tap away", async ({
     "isn’t ready",
   );
   await page.getByRole("button", { name: "Read Monday’s" }).click();
-  await expect(page.locator("#news .card").first()).toBeVisible();
+  await expect(page.locator("#news .story").first()).toBeVisible();
 });
 
 test("without a connection the last page still opens, and says so", async ({
@@ -58,7 +61,7 @@ test("without a connection the last page still opens, and says so", async ({
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator(".strip")).toContainText("No connection");
-  await expect(page.locator("#news .card").first()).toBeVisible();
+  await expect(page.locator("#news .story").first()).toBeVisible();
   await openGame(page, "Clumps");
   await expect(page.locator(".words button")).toHaveCount(16);
 });
@@ -78,7 +81,7 @@ test("the saved page opens when Glob is down but Tailscale isn't", async ({
   );
   await page.reload();
   await expect(page.locator(".strip")).toContainText("No connection");
-  await expect(page.locator("#news .card").first()).toBeVisible();
+  await expect(page.locator("#news .story").first()).toBeVisible();
   // It keeps asking, so it recovers without being reopened.
   await context.unroute("**/*");
   await page.clock.runFor(16_000);
@@ -108,7 +111,7 @@ test("a first visit without a server says what to check", async ({ page }) => {
   await expect(page.getByText("Check that Tailscale is on")).toBeVisible();
   await page.unroute("/api/page");
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.locator("#news .card").first()).toBeVisible();
+  await expect(page.locator("#news .story").first()).toBeVisible();
 });
 
 test("back from a game returns to the same place", async ({ page }) => {
@@ -133,7 +136,7 @@ test("all five games can be played to the end, and count", async ({ page }) => {
     for (const word of words) {
       await page.getByRole("button", { name: word, exact: true }).click();
     }
-    await page.getByRole("button", { name: "Check" }).click();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
   };
   const [first, second, ...others] = clumps;
   const mixed = [
@@ -177,7 +180,7 @@ test("all five games can be played to the end, and count", async ({ page }) => {
   const order = eventsFor(day);
   const right = order.toSorted((a, b) => a.year - b.year);
   // A wrong check first: the swap that puts them right must not end the game by itself.
-  await page.getByRole("button", { name: "Check" }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByText("Tries left: 2")).toBeVisible();
   for (const [i, event] of right.entries()) {
     const at = order.indexOf(event);
@@ -187,7 +190,7 @@ test("all five games can be played to the end, and count", async ({ page }) => {
     const moved = order[i];
     if (moved) [order[i], order[at]] = [event, moved];
   }
-  await page.getByRole("button", { name: "Check" }).click();
+  await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.locator(".game-over")).toContainText("In order");
   await back.click();
 

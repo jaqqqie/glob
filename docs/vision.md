@@ -24,7 +24,7 @@ from the home server, opened from an icon on the phone's home screen.
 | Hello | Glob the mascot, date, weather, today's streak |
 | Play | Today's games and which are done |
 | News | World, US, DFW: about 5 stories each |
-| Money | How markets are doing at home and abroad, and what to keep up with (see below) |
+| Money | What is happening in the economy, then prices and dates (see below) |
 | Tech | Startups and YC, launches, emerging tech, top Hacker News |
 | The end | A sign-off. No infinite scroll |
 
@@ -33,25 +33,24 @@ from the home server, opened from an icon on the phone's home screen.
 No outlet, and no AI summary, is completely unbiased: choosing which stories to run is already a judgment.
 Glob makes bias visible instead of promising it is gone:
 
-- The same story is grouped across outlets with different leanings, and the headlines sit side by side.
+- The same story is grouped across outlets with different leanings, and says how many lean each way.
 - Stories rank by how many outlets *across the spread* cover them, not by clicks or by one editor's pick.
-- A story carried by only one side is labelled that way instead of hidden.
+- A story carried by only one side says so instead of being hidden.
 - Opinion pieces are filtered out where the feed identifies them.
 - Leanings come from a published media-bias rating, recorded with its source, not from Glob's own opinion.
 
-The first version uses no AI: grouping and side-by-side headlines only, so nothing can be made up. An
-AI-written "what everyone agrees on / where they differ" is a later experiment that has to earn its place.
+Each story has a short synopsis, written each morning by Claude from the outlets' headlines and blurbs only. It
+attributes claims, uses neutral words, and adds a line where outlets' facts conflict. The page says that AI wrote
+it, and every outlet's own headline and link stays one tap away, so it can be checked.
 
 ## Money: the overall picture
 
-General market conditions, not a stock tracker. Four parts:
+The economy first, prices second. Not a stock tracker. In order:
 
-- **US today**: S&P 500, Nasdaq, Dow, small companies, and the VIX (how nervous the market is).
-- **Around the world**: Europe, UK, Japan, Hong Kong, China, India, Canada, Brazil. Each shows its last
-  close and the date, since markets keep different hours and holidays.
-- **Conditions**: 10-year Treasury yield, oil, gold, the dollar against the euro, Bitcoin. Each has a plain
-  line on what the number is.
-- **Keep an eye on**: Fed meetings, inflation, jobs and GDP release dates, upcoming IPOs, top market headlines.
+- **Top stories**: about six business and economy stories, chosen by Claude for the overall picture, with synopses.
+- **Prices**: S&P 500, Nasdaq, Dow, small companies and the VIX (how nervous the market is); 10-year Treasury
+  yield, oil, gold, the euro and Bitcoin. Eight markets around the world are folded, each with its last close.
+- **Coming up**: Fed meetings, inflation, jobs and GDP release dates.
 
 It says what moved. It says why only when a linked source does.
 
