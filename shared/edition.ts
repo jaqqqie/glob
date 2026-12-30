@@ -89,7 +89,7 @@ export type Money = {
   upcoming: { name: string; about: string; on: Day; url: string }[];
 };
 
-export type GameId = "clumps" | "five" | "where" | "order" | "sudoku";
+export type GameId = "clumps" | "five" | "where" | "order" | "sudoku" | "snag";
 export type Result = { game: GameId; day: Day; won: boolean; detail: string };
 
 /** Everything `GET /api/page` returns. */

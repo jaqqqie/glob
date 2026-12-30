@@ -60,9 +60,11 @@ Own names, own puzzles, same kind of fun. No copying of another site's daily puz
 
 - **Clumps**: 16 words, 4 hidden groups of 4, four mistakes allowed (the Connections idea).
 - **Five**: guess the five-letter word in six tries.
-- **Where on Glob**: guess the country from distance and direction hints.
+- **Where on Glob**: guess the country from its outline, with distance and direction hints.
 - **Before or After**: put five events in order.
 - **Mini sudoku**: 6x6.
+- **Snag**: Glob's own. One hidden thread runs through every stitch of a 5x5 patch. Tug two stitches to learn how much
+  thread is between them, and draw it in as few tugs as you can. Par is 6.
 
 Clumps is the hard one: a good puzzle needs red herrings but only one valid answer. Puzzles are written in
 batches ahead of time, checked for duplicates and ambiguity, and stored unseen, so you can play them fresh.

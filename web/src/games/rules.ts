@@ -93,6 +93,10 @@ export function wayTo(from: Country, to: Country) {
   };
 }
 
+/** 100 is the same place, 0 the other side of the world. Only the answer itself is 100. */
+export const closeness = (miles: number) =>
+  Math.min(99, Math.max(0, Math.round((1 - miles / 12_440) * 100)));
+
 const WAYS = [
   "north",
   "northeast",
@@ -129,13 +133,35 @@ export const isInOrder = (events: Event[]) =>
     (event, i) => i === 0 || event.year > (events[i - 1]?.year ?? 0),
   );
 
+/**
+ * The list with one item moved, and those between shifted along. Fixed places keep what they have. The same list
+ * when nothing moves.
+ */
+export function moveAmong<T>(
+  list: T[],
+  fixed: number[],
+  from: number,
+  to: number,
+): T[] {
+  if (from === to || fixed.includes(from) || fixed.includes(to)) return list;
+  const free = [...list.keys()].filter((i) => !fixed.includes(i));
+  const loose = free.map((i) => list[i] as T);
+  const [item] = loose.splice(free.indexOf(from), 1);
+  loose.splice(free.indexOf(to), 0, item as T);
+  const next = [...list];
+  free.forEach((place, i) => {
+    next[place] = loose[i] as T;
+  });
+  return next;
+}
+
 // ---------- Mini sudoku ----------
 
 /** 36 cells, row by row; 0 is empty. Boxes are three wide and two high. */
 export type Grid = number[];
 
 /** The other cells in the same row, column or box. */
-const PEERS = Array.from({ length: 36 }, (_, a) =>
+export const PEERS = Array.from({ length: 36 }, (_, a) =>
   Array.from({ length: 36 }, (_, b) => b).filter((b) => {
     const [rowA, colA, rowB, colB] = [a / 6, a % 6, b / 6, b % 6].map(
       Math.floor,
@@ -154,6 +180,38 @@ export const clashes = (grid: Grid) =>
   grid.flatMap((value, cell) =>
     value && PEERS[cell]?.some((peer) => grid[peer] === value) ? [cell] : [],
   );
+
+/**
+ * Puts a number in a cell, or a note; 0 clears both. A number also takes itself off the notes it rules out. The same
+ * board when nothing changes.
+ */
+export function setCell(
+  board: { grid: Grid; notes: number[][] },
+  cell: number,
+  value: number,
+  asNote: boolean,
+) {
+  const { grid, notes } = board;
+  const mine = notes[cell] ?? [];
+  if (asNote && value) {
+    // A note under a number would not be seen.
+    if (grid[cell]) return board;
+    const next = mine.includes(value)
+      ? mine.filter((n) => n !== value)
+      : [...mine, value];
+    return { grid, notes: notes.with(cell, next) };
+  }
+  if (grid[cell] === value && mine.length === 0) return board;
+  return {
+    grid: grid.with(cell, value),
+    notes: notes.map((each, i) => {
+      if (i === cell) return [];
+      return value && PEERS[cell]?.includes(i)
+        ? each.filter((n) => n !== value)
+        : each;
+    }),
+  };
+}
 
 /** Solutions of a grid, stopping at `limit`. `order` sets which numbers are tried first. */
 export function solve(

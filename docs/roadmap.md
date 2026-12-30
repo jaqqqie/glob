@@ -30,7 +30,8 @@ Each line is roughly one `/leanflow:quick` brief. Every milestone leaves somethi
 
 ## M5: Worth reading
 - [x] Synopses for every story, business news in Money, a newspaper look
-- [ ] Games closer to the originals: flipping tiles, a proper keyboard, group colours, drag to reorder
+- [x] Snag, a game of Glob's own
+- [x] Games closer to the originals: flipping tiles, group colours, drag to reorder, country outlines, sudoku notes
 
 ## Later
 - [x] Where on Glob, Before or After, Mini sudoku

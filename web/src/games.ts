@@ -8,6 +8,7 @@ export const GAMES: Game[] = [
   { id: "where", name: "Where on Glob", about: "Find the country" },
   { id: "order", name: "Before or After", about: "Put events in order" },
   { id: "sudoku", name: "Mini sudoku", about: "6 by 6" },
+  { id: "snag", name: "Snag", about: "Find the hidden thread" },
 ];
 
 export const isDone = (game: Game, results: Result[]) =>

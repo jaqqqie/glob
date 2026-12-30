@@ -25,8 +25,9 @@ A loud golf sweater on a calm page.
 - **Sections:** Play and Tech are rounded coloured panels. News and Money are for reading: plain paper between knitted
   bands, newspaper type, no cards. In every section the knitted name stays at the top while scrolling,
   with the current group beside it (for News, buttons for World, US and DFW).
-- **Games:** one screen each, in Play's colours, with the knitted name and Back at the top. Right is filled, close is a
-  dashed edge, wrong is faded: never colour alone.
+- **Games:** they look and move like the game they are based on, in Glob's colours: solid tiles on the page's background,
+  under Play's band and knitted name. A guess is answered with movement first, then colour, and marks also differ by
+  shape. Remarks float over the game for two seconds. Nothing moves when the phone asks for less motion.
 - **Stories:** a headline and a synopsis; the first in each group is large. Outlets, leanings and links are one tap away.
   The page says once per section that AI wrote the synopses.
 - **Stale data:** a note inside the section says what is old, how old, and that the source didn't answer.

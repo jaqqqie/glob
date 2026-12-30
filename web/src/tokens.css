@@ -47,6 +47,25 @@
   --title: light-dark(#a8390f, #ffd95e);
 }
 
+/* Inside a game: solid tiles on the page's own background. */
+.game {
+  --ground: var(--bg);
+  --ink: var(--read);
+  --tile: light-dark(#ebe6d6, #2b342e);
+  --tile-near: light-dark(#f5f1e4, #1d2520);
+  --tile-same: light-dark(#ffd95e, #7a5a0a);
+  --hit: #2f7d4f;
+  --near: #e3b130;
+  --miss: light-dark(#6f7670, #465049);
+  --on-dark: #fff;
+  --on-light: #1c211e;
+  --wrong: light-dark(#b02a1a, #ffb4a5);
+  --level-1: #ffd95e;
+  --level-2: #a5cf7c;
+  --level-3: #9cc7ee;
+  --level-4: #ec9db8;
+}
+
 .news {
   --ground: light-dark(#c3e4f8, #124a78);
   --band: light-dark(#90cbf0, #0b3457);

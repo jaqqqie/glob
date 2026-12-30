@@ -7,16 +7,20 @@ import {
   ALL_COUNTRIES,
   checkClump,
   clashes,
+  closeness,
   countryFor,
   eventsFor,
   isInOrder,
   markGuess,
+  moveAmong,
   readPuzzle,
+  setCell,
   solve,
   sudokuFor,
   wayName,
   wayTo,
 } from "./rules.ts";
+import { SHAPES } from "./shapes.ts";
 import { ALLOWED, ANSWERS } from "./words.ts";
 
 const DAYS = Array.from({ length: 60 }, (_, i) => addWeekdays("2026-12-29", i));
@@ -111,4 +115,44 @@ test("a day always gives the same puzzle, also before the first day", () => {
   expect(sudokuFor("2027-01-05")).not.toEqual(sudokuFor("2027-01-06"));
   expect(daily(["a", "b", "c"], "2026-12-28")).toBe("c");
   expect(countryFor("2026-12-01").name).toBeTruthy();
+});
+
+test("moving an event shifts the others and leaves fixed ones alone", () => {
+  const list = ["a", "b", "c", "d", "e"];
+  expect(moveAmong(list, [], 0, 3).join("")).toBe("bcdae");
+  expect(moveAmong(list, [], 4, 1).join("")).toBe("aebcd");
+  expect(moveAmong(list, [1, 2], 0, 3).join("")).toBe("dbcae");
+  expect(moveAmong(list, [3], 0, 3)).toBe(list);
+  expect(moveAmong(list, [3], 3, 0)).toBe(list);
+  expect(moveAmong(list, [], 2, 2)).toBe(list);
+});
+
+test("a number clears the notes it rules out, and nothing else", () => {
+  const empty = {
+    grid: Array<number>(36).fill(0),
+    notes: Array.from({ length: 36 }, (): number[] => []),
+  };
+  let board = empty;
+  for (const cell of [0, 5, 7, 35]) board = setCell(board, cell, 4, true);
+  board = setCell(board, 5, 2, true);
+  expect(setCell(board, 5, 2, true).notes[5]).toEqual([4]);
+  const after = setCell(board, 1, 4, false);
+  expect(after.grid[1]).toBe(4);
+  expect([0, 5, 7, 35].map((i) => after.notes[i])).toEqual([[], [2], [], [4]]);
+  expect(setCell(after, 1, 3, true)).toBe(after);
+  expect(setCell(after, 1, 0, true).grid[1]).toBe(0);
+  expect(empty.notes.flat()).toEqual([]);
+});
+
+test("every country that can be asked for has an outline", () => {
+  const answers = ALL_COUNTRIES.filter((country) => country.answer);
+  expect(Object.keys(SHAPES).toSorted()).toEqual(
+    answers.map((country) => country.name).toSorted(),
+  );
+});
+
+test("only the answer is 100 percent close", () => {
+  expect(closeness(0)).toBe(99);
+  expect(closeness(6220)).toBe(50);
+  expect(closeness(12_450)).toBe(0);
 });

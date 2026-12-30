@@ -7,6 +7,7 @@ import {
   fiveFor,
   sudokuFor,
 } from "../web/src/games/rules.ts";
+import { between, threadFor } from "../web/src/games/thread.ts";
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
@@ -20,6 +21,22 @@ const openGame = (page: Page, name: string) =>
     .locator("#play")
     .getByRole("button", { name: new RegExp(name) })
     .click();
+
+/** Draws through Snag's stitches with one finger. */
+async function dragOver(page: Page, stitches: number[]) {
+  const patch = await page.locator(".patch").boundingBox();
+  if (!patch) throw new Error("no patch");
+  const size = patch.width / 5;
+  for (const [i, stitch] of stitches.entries()) {
+    await page.mouse.move(
+      patch.x + ((stitch % 5) + 0.5) * size,
+      patch.y + (Math.floor(stitch / 5) + 0.5) * size,
+      // In one jump, as a quick finger does.
+    );
+    if (i === 0) await page.mouse.down();
+  }
+  await page.mouse.up();
+}
 
 test("real headlines open their source, with no sample strip", async ({
   page,
@@ -89,7 +106,7 @@ test("the saved page opens when Glob is down but Tailscale isn't", async ({
 });
 
 test("a sample game leaves the real one alone", async ({ page }) => {
-  const cell = page.locator(".sudoku button:enabled").first();
+  const cell = page.locator(".sudoku button:not(.given)").first();
   const put = async (n: number) => {
     await cell.click();
     await page
@@ -125,7 +142,7 @@ test("back from a game returns to the same place", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
 });
 
-test("all five games can be played to the end, and count", async ({ page }) => {
+test("all six games can be played to the end, and count", async ({ page }) => {
   const day = await today(page);
   await page.goto("/");
   const back = page.getByRole("button", { name: "Back" });
@@ -168,7 +185,7 @@ test("all five games can be played to the end, and count", async ({ page }) => {
   const { name } = countryFor(day);
   await page.getByLabel("Guess 1").fill("tuv");
   await page.getByRole("button", { name: "Tuvalu" }).click();
-  await expect(page.locator(".places li")).toContainText(
+  await expect(page.locator(".places li").first()).toContainText(
     /mi (north|south|east|west)/,
   );
   await page.getByLabel("Guess 2").fill(name);
@@ -179,16 +196,28 @@ test("all five games can be played to the end, and count", async ({ page }) => {
   await openGame(page, "Before or After");
   const order = eventsFor(day);
   const right = order.toSorted((a, b) => a.year - b.year);
-  // A wrong check first: the swap that puts them right must not end the game by itself.
+  // A wrong check first: the move that puts them right must not end the game by itself.
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.getByText("Tries left: 2")).toBeVisible();
+  const cards = page.locator(".events li");
   for (const [i, event] of right.entries()) {
-    const at = order.indexOf(event);
-    if (at === i) continue;
-    await page.locator(".events button").nth(i).click();
-    await page.locator(".events button").nth(at).click();
-    const moved = order[i];
-    if (moved) [order[i], order[at]] = [event, moved];
+    const from = (await cards.allTextContents()).findIndex((text) =>
+      text.startsWith(event.text),
+    );
+    if (from === i) continue;
+    const box = async (n: number) => {
+      const { x, y, width, height } = (await cards
+        .nth(n)
+        .boundingBox()) as NonNullable<
+        Awaited<ReturnType<typeof cards.boundingBox>>
+      >;
+      return [x + width / 2, y + height / 2] as const;
+    };
+    await page.mouse.move(...(await box(from)));
+    await page.mouse.down();
+    await page.mouse.move(...(await box(i)), { steps: 6 });
+    await page.mouse.up();
+    await expect(cards.nth(i)).toContainText(event.text);
   }
   await page.getByRole("button", { name: "Check", exact: true }).click();
   await expect(page.locator(".game-over")).toContainText("In order");
@@ -207,19 +236,110 @@ test("all five games can be played to the end, and count", async ({ page }) => {
   await expect(page.locator(".game-over")).toContainText("Solved");
   await back.click();
 
-  await expect(page.locator("#play .now")).toHaveText("5 of 5 done");
+  await openGame(page, "Snag");
+  await page.locator(".patch button").nth(0).click();
+  await page.locator(".patch button").nth(7).click();
+  await dragOver(page, threadFor(day));
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(page.locator(".game-over")).toContainText("5 under par");
+  await back.click();
+
+  await expect(page.locator("#play .now")).toHaveText("6 of 6 done");
   await expect(page.locator(".say")).toContainText("1-day streak");
   // The server has them too, not only this phone.
   const saved = (await (
     await page.request.get("/api/page")
   ).json()) as GlobPage;
-  expect(saved.results).toHaveLength(5);
+  expect(saved.results).toHaveLength(6);
   expect(saved.results.every((result) => result.won)).toBe(true);
+});
+
+test("a country guessed twice doesn't cost a try", async ({ page }) => {
+  await page.goto("/?day=smug#game-where");
+  const guess = async (name: string) => {
+    await page.locator(".find input").fill(name);
+    await page.keyboard.press("Enter");
+  };
+  await guess("niger");
+  await guess("Niger");
+  await expect(page.getByText("You already guessed Niger")).toBeInViewport();
+  await expect(page.locator(".places .guess")).toHaveCount(1);
+  await guess("xyz");
+  await expect(page.getByText("No country by that name")).toBeInViewport();
+});
+
+test("a second finger leaves a dragged event alone", async ({ page }) => {
+  await page.goto("/?day=smug#game-order");
+  const cards = page.locator(".events li");
+  const before = await cards.allTextContents();
+  const list = page.locator(".events");
+  const touch = { bubbles: true, button: 0, clientX: 100 };
+  const at = async (n: number) => {
+    const box = await cards.nth(n).boundingBox();
+    return (box?.y ?? 0) + (box?.height ?? 0) / 2;
+  };
+  const [first, last] = [await at(0), await at(4)];
+  // Made-up events have no real finger to capture.
+  await list.evaluate((el) => {
+    el.setPointerCapture = () => {};
+  });
+  const start = { ...touch, pointerId: 1, clientY: first };
+  await cards.first().dispatchEvent("pointerdown", start);
+  const other = { ...touch, pointerId: 2, clientY: last };
+  await list.dispatchEvent("pointermove", other);
+  await list.dispatchEvent("pointerup", other);
+  expect(await cards.allTextContents()).toEqual(before);
+  await expect(page.locator("[data-held]")).toHaveCount(1);
+  await list.dispatchEvent("pointermove", { ...start, clientY: last });
+  await expect(cards.last()).toHaveText(before[0] ?? "");
+});
+
+test("nothing moves in a game when the phone asks for less motion", async ({
+  page,
+}) => {
+  await page.goto("/?day=smug#game-five");
+  await page.keyboard.type("stare");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("abc");
+  const moving = await page.evaluate(
+    () =>
+      [...document.querySelectorAll(".game *")].filter((el) => {
+        const { animationName, transitionDuration } = getComputedStyle(el);
+        return animationName !== "none" || transitionDuration !== "0s";
+      }).length,
+  );
+  expect(moving).toBe(0);
+});
+
+test("a drawing that breaks a clue is refused, and Snag keeps its progress", async ({
+  page,
+}) => {
+  await page.goto("/?day=smug#game-snag");
+  const stitch = (n: number) => page.locator(".patch button").nth(n);
+  await stitch(0).click();
+  await stitch(4).click();
+  await expect(page.locator(".clues button")).toHaveCount(1);
+  await expect(page.getByText("Tugs left: 9")).toBeVisible();
+  // The same two again are free.
+  await stitch(4).click();
+  await stitch(0).click();
+  await expect(page.getByText("already tugged")).toBeVisible();
+  await expect(page.getByText("Tugs left: 9")).toBeVisible();
+  // Straight across is 4 steps. The real answer is worked out from the rules, not from the page.
+  const steps = between(threadFor("2026-10-15"), [0, 4]);
+  await dragOver(page, [0, 1, 2, 3, 4]);
+  await expect(page.locator(".clues button")).toHaveClass(
+    steps === 4 ? "fits" : "breaks",
+  );
+  await page.reload();
+  await expect(page.locator(".clues button")).toHaveCount(1);
+  await dragOver(page, [4, 3]);
+  await expect(page.locator(".clues button")).toHaveClass("");
 });
 
 test("every game fits a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const id of ["clumps", "five", "where", "order", "sudoku"]) {
+  for (const id of ["clumps", "five", "where", "order", "sudoku", "snag"]) {
     await page.goto(`/?day=smug#game-${id}`);
     await expect(page.locator(".game-body")).toBeVisible();
     const wide = await page.evaluate(() =>

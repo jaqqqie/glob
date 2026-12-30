@@ -6,6 +6,7 @@ import { Band, KnitHeading, PATTERNS } from "../knit.tsx";
 import { Clumps } from "./Clumps.tsx";
 import { Five } from "./Five.tsx";
 import { Order } from "./Order.tsx";
+import { Snag } from "./Snag.tsx";
 import { Sudoku } from "./Sudoku.tsx";
 import { Where } from "./Where.tsx";
 
@@ -21,6 +22,7 @@ const SCREENS = {
   where: Where,
   order: Order,
   sudoku: Sudoku,
+  snag: Snag,
 };
 
 type Props = {

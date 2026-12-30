@@ -113,7 +113,7 @@ const grid = (columns: number, step: number, size: number, shades: number[]) =>
     ],
   );
 
-const BLOCKS: Record<Exclude<GameId, "where">, Block[]> = {
+const BLOCKS: Record<Exclude<GameId, "where" | "snag">, Block[]> = {
   clumps: grid(
     4,
     10,
@@ -154,6 +154,31 @@ export function GameIcon({ id }: { id: GameId }) {
           />
           <path d="M8 18q8-8 14 0t8 8q-4 8-10 5" opacity=".35" />
           <path d="M15 29l5-12 11-4-5 12z" />
+        </>
+      ) : id === "snag" ? (
+        <>
+          <g opacity=".3">
+            {[4, 17, 30].flatMap((y) =>
+              [4, 17, 30].map((x) => (
+                <rect
+                  key={`${x} ${y}`}
+                  x={x}
+                  y={y}
+                  width="10"
+                  height="10"
+                  rx="3"
+                />
+              )),
+            )}
+          </g>
+          <path
+            d="M9 9H35V22H9V35H35"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </>
       ) : (
         BLOCKS[id].map(([x, y, width, height, opacity]) => (
