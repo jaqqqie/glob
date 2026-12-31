@@ -19,6 +19,9 @@ that it is guaranteed. Exact URLs are in `server/sources.ts`, `money.ts` and `we
 | Tech | yc-oss (YC company list) | Community-run; only its index file was tested |
 | Weather | National Weather Service | Tested one DFW-area grid point; set the right one later |
 
+Crossword answers come from SCOWL's common words (wordlist.aspell.net, through the npm package `wordlist-english`
+1.2.1), free to use with its notice: Copyright 2000-2016 by Kevin Atkinson. The list itself isn't in Glob.
+
 ## Problems
 
 | Source | Result | What to do |

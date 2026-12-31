@@ -20,14 +20,20 @@ const RATING_NAMES: Record<Rating, string> = {
 const ratingName = ({ rating }: Headline) =>
   rating ? RATING_NAMES[rating] : "Not rated";
 
-function Sources({ headlines }: { headlines: Headline[] }) {
+type Shown = {
+  /** Whether to say how the outlets lean, which only matters where politics does. */
+  leanings?: boolean;
+};
+
+function Sources({ headlines, leanings }: Shown & { headlines: Headline[] }) {
   const [first, ...others] = headlines;
   if (!first) return null;
   if (others.length === 0) {
     return (
       <SourceLink className="solo" source={first.outlet} url={first.url}>
         <span>
-          Only from <b>{first.outlet}</b> · {ratingName(first)}
+          Only from <b>{first.outlet}</b>
+          {leanings && ` · ${ratingName(first)}`}
         </span>
         <Arrow />
       </SourceLink>
@@ -37,7 +43,8 @@ function Sources({ headlines }: { headlines: Headline[] }) {
     <details className="who">
       <summary>
         <span>
-          <b>{headlines.length} outlets</b> · {spread(headlines)}
+          <b>{headlines.length} outlets</b>
+          {leanings && ` · ${spread(headlines)}`}
         </span>
         <Chevron />
       </summary>
@@ -51,9 +58,11 @@ function Sources({ headlines }: { headlines: Headline[] }) {
             >
               {headline.text}
               <span className="lean">
-                {headline.rating && <RatingMark rating={headline.rating} />}
+                {leanings && headline.rating && (
+                  <RatingMark rating={headline.rating} />
+                )}
                 <b>{headline.outlet}</b>
-                {ratingName(headline)}
+                {leanings && ratingName(headline)}
                 <Arrow />
               </span>
             </SourceLink>
@@ -64,7 +73,11 @@ function Sources({ headlines }: { headlines: Headline[] }) {
   );
 }
 
-function StoryArticle({ story, lead }: { story: Story; lead: boolean }) {
+function StoryArticle({
+  story,
+  lead,
+  leanings,
+}: Shown & { story: Story; lead: boolean }) {
   const { headlines, written } = story;
   const own = standIn(headlines);
   return (
@@ -83,13 +96,16 @@ function StoryArticle({ story, lead }: { story: Story; lead: boolean }) {
           {written.differ}
         </p>
       )}
-      <Sources headlines={headlines} />
+      <Sources headlines={headlines} leanings={leanings} />
     </article>
   );
 }
 
 /** A region's stories, the first one large. */
-export function Stories({ stories }: { stories: Story[] }) {
+export function Stories({
+  stories,
+  leanings = true,
+}: Shown & { stories: Story[] }) {
   if (stories.length === 0) {
     return <p className="empty">No stories this morning.</p>;
   }
@@ -98,6 +114,7 @@ export function Stories({ stories }: { stories: Story[] }) {
       key={story.headlines[0]?.url || story.headlines[0]?.text}
       story={story}
       lead={i === 0}
+      leanings={leanings}
     />
   ));
 }

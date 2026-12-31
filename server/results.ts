@@ -2,7 +2,15 @@ import type { DatabaseSync } from "node:sqlite";
 import { type Day, daysBetween } from "../shared/dates.ts";
 import type { GameId, Result } from "../shared/edition.ts";
 
-const GAMES: GameId[] = ["clumps", "five", "where", "order", "sudoku", "snag"];
+const GAMES: GameId[] = [
+  "clumps",
+  "five",
+  "crossword",
+  "where",
+  "order",
+  "sudoku",
+  "snag",
+];
 
 /**
  * Checks what the phone sent. Results made offline may arrive up to a week late, and a phone further east can

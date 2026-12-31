@@ -32,10 +32,14 @@ Each line is roughly one `/leanflow:quick` brief. Every milestone leaves somethi
 - [x] Synopses for every story, business news in Money, a newspaper look
 - [x] Snag, a game of Glob's own
 - [x] Games closer to the originals: flipping tiles, group colours, drag to reorder, country outlines, sudoku notes
+- [x] Tech reads like the news, with synopses
+- [x] A daily mini crossword
 
 ## Later
 - [x] Where on Glob, Before or After, Mini sudoku
 - [ ] More Clumps puzzles before 2027-01-28, when the first 30 start over
+- [ ] More crosswords before 2027-02-27, when the first 60 start over
+- [ ] A bigger Sunday crossword, if the mini is a hit
 - [ ] 2028 dates in `server/calendar.ts`, once published (around October 2027)
 - [ ] YC company spotlight
 - [ ] Sports edition (ESPN feeds tested and working on 2026-12-28)

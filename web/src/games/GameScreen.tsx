@@ -4,6 +4,7 @@ import type { GameId, Result } from "../../../shared/edition.ts";
 import { GAMES } from "../games.ts";
 import { Band, KnitHeading, PATTERNS } from "../knit.tsx";
 import { Clumps } from "./Clumps.tsx";
+import { Crossword } from "./Crossword.tsx";
 import { Five } from "./Five.tsx";
 import { Order } from "./Order.tsx";
 import { Snag } from "./Snag.tsx";
@@ -19,6 +20,7 @@ export type GameProps = {
 const SCREENS = {
   clumps: Clumps,
   five: Five,
+  crossword: Crossword,
   where: Where,
   order: Order,
   sudoku: Sudoku,

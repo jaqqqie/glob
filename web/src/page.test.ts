@@ -9,7 +9,7 @@ test("the next game is the first one not done", () => {
   const done = (...games: GameId[]) =>
     games.map((game): Result => ({ game, day: "", won: false, detail: "" }));
   expect(nextGame([])?.id).toBe("clumps");
-  expect(nextGame(done("five", "clumps"))?.id).toBe("where");
+  expect(nextGame(done("five", "clumps", "crossword"))?.id).toBe("where");
   expect(nextGame(done(...GAMES.map((g) => g.id)))).toBeUndefined();
 });
 

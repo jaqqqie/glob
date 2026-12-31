@@ -2,14 +2,7 @@ import type { Rating } from "../shared/edition.ts";
 import type { FeedItem } from "./feed.ts";
 
 export type Section =
-  | "World"
-  | "US"
-  | "DFW"
-  | "Texas"
-  | "Startups and YC"
-  | "Launches"
-  | "Emerging tech"
-  | "Business";
+  "World" | "US" | "DFW" | "Texas" | "Tech" | "Launches" | "Business";
 
 export type Source = {
   id: string;
@@ -181,15 +174,10 @@ export const SOURCES: Source[] = [
   feed(
     "tc-startups",
     "TechCrunch",
-    "Startups and YC",
+    "Tech",
     "https://techcrunch.com/category/startups/feed/",
   ),
-  feed(
-    "ycblog",
-    "YC blog",
-    "Startups and YC",
-    "https://www.ycombinator.com/blog/rss",
-  ),
+  feed("ycblog", "YC blog", "Tech", "https://www.ycombinator.com/blog/rss"),
   feed(
     "producthunt",
     "Product Hunt",
@@ -200,23 +188,19 @@ export const SOURCES: Source[] = [
   feed(
     "mittr",
     "MIT Technology Review",
-    "Emerging tech",
+    "Tech",
     "https://www.technologyreview.com/feed/",
   ),
   feed(
     "ars",
     "Ars Technica",
-    "Emerging tech",
+    "Tech",
     "https://feeds.arstechnica.com/arstechnica/index",
     { keep: notShopping },
   ),
-  feed(
-    "verge",
-    "The Verge",
-    "Emerging tech",
-    "https://www.theverge.com/rss/index.xml",
-    { keep: notShopping },
-  ),
+  feed("verge", "The Verge", "Tech", "https://www.theverge.com/rss/index.xml", {
+    keep: notShopping,
+  }),
 
   feed(
     "cnbc",

@@ -25,7 +25,7 @@ from the home server, opened from an icon on the phone's home screen.
 | Play | Today's games and which are done |
 | News | World, US, DFW: about 5 stories each |
 | Money | What is happening in the economy, then prices and dates (see below) |
-| Tech | Startups and YC, launches, emerging tech, top Hacker News |
+| Tech | About six stories with synopses, then launches and top Hacker News as links |
 | The end | A sign-off. No infinite scroll |
 
 ## News: what "unbiased" means here
@@ -60,11 +60,14 @@ Own names, own puzzles, same kind of fun. No copying of another site's daily puz
 
 - **Clumps**: 16 words, 4 hidden groups of 4, four mistakes allowed (the Connections idea).
 - **Five**: guess the five-letter word in six tries.
+- **Mini crossword**: 5x5, original grids and clues, with a clock (the NYT Mini idea).
 - **Where on Glob**: guess the country from its outline, with distance and direction hints.
 - **Before or After**: put five events in order.
 - **Mini sudoku**: 6x6.
 - **Snag**: Glob's own. One hidden thread runs through every stitch of a 5x5 patch. Tug two stitches to learn how much
   thread is between them, and draw it in as few tugs as you can. Par is 6.
+
+Crossword clues are written ahead of time by Claude and solved blind by a second Claude before they are used.
 
 Clumps is the hard one: a good puzzle needs red herrings but only one valid answer. Puzzles are written in
 batches ahead of time, checked for duplicates and ambiguity, and stored unseen, so you can play them fresh.

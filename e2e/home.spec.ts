@@ -105,7 +105,7 @@ test("the last group is named at the end of the page", async ({ page }) => {
   await page.goto("/?day=smug");
   const now = page.locator("#tech .now");
   await page.locator("#tech").evaluate((el) => el.scrollIntoView());
-  await expect(now).toHaveText("Startups and YC");
+  await expect(now).toHaveText("Top stories");
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await expect(now).toHaveText("Top Hacker News");
 });

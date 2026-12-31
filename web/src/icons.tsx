@@ -124,6 +124,7 @@ const BLOCKS: Record<Exclude<GameId, "where" | "snag">, Block[]> = {
     [1 + i * 8.6, 8, 7.5, 11, shade],
     [1 + i * 8.6, 23, 7.5, 11, 1],
   ]),
+  crossword: grid(3, 13, 11.5, [0.3, 0.3, 1, 0.3, 0.3, 0.3, 1, 0.3, 0.3]),
   order: [
     [3, 4, 14, 7, 1],
     [3, 13.5, 22, 7, 0.75],

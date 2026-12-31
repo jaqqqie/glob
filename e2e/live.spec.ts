@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import type { Page as GlobPage } from "../shared/edition.ts";
+import { crosswordFor } from "../web/src/games/crossword.ts";
 import {
   clumpsFor,
   countryFor,
@@ -142,7 +143,9 @@ test("back from a game returns to the same place", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
 });
 
-test("all six games can be played to the end, and count", async ({ page }) => {
+test("all seven games can be played to the end, and count", async ({
+  page,
+}) => {
   const day = await today(page);
   await page.goto("/");
   const back = page.getByRole("button", { name: "Back" });
@@ -179,6 +182,21 @@ test("all six games can be played to the end, and count", async ({ page }) => {
   }
   await page.getByRole("button", { name: "Enter" }).click();
   await expect(page.locator(".game-over")).toContainText("Got it in 1");
+  await back.click();
+
+  await openGame(page, "Mini crossword");
+  const crossword = crosswordFor(day);
+  for (const { cells } of crossword.entries.slice(0, 5)) {
+    for (const cell of cells) {
+      await page
+        .getByRole("button", {
+          name: crossword.answer[cell] ?? "",
+          exact: true,
+        })
+        .click();
+    }
+  }
+  await expect(page.locator(".game-over")).toContainText(/Solved in \d+:\d\d/);
   await back.click();
 
   await openGame(page, "Where on Glob");
@@ -244,14 +262,75 @@ test("all six games can be played to the end, and count", async ({ page }) => {
   await expect(page.locator(".game-over")).toContainText("5 under par");
   await back.click();
 
-  await expect(page.locator("#play .now")).toHaveText("6 of 6 done");
+  await expect(page.locator("#play .now")).toHaveText("7 of 7 done");
   await expect(page.locator(".say")).toContainText("1-day streak");
   // The server has them too, not only this phone.
   const saved = (await (
     await page.request.get("/api/page")
   ).json()) as GlobPage;
-  expect(saved.results).toHaveLength(6);
+  expect(saved.results).toHaveLength(7);
   expect(saved.results.every((result) => result.won)).toBe(true);
+});
+
+test("the crossword turns, checks, reveals and keeps its place", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto("/?day=smug#game-crossword");
+  const { answer, entries } = crosswordFor("2026-10-15");
+  const [first, second] = entries;
+  const [a = 0, b = 0] = first?.cells ?? [];
+  const square = (i: number) =>
+    page.getByRole("button", {
+      name: new RegExp(`^Row ${Math.floor(i / 5) + 1}, column ${(i % 5) + 1},`),
+    });
+  const clue = page.locator(".clue-text");
+  await expect(clue).toContainText(first?.clue ?? "");
+  await square(a).click();
+  await expect(clue).toContainText("down");
+  await square(a).click();
+  await page.keyboard.press("Enter");
+  await expect(clue).toContainText(second?.clue ?? "");
+  await page.getByRole("button", { name: "Previous clue" }).click();
+
+  // One right and one wrong.
+  await page.keyboard.type(`${answer[a]}${answer[b] === "z" ? "y" : "z"}`);
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await page.getByRole("button", { name: "Check word" }).click();
+  await expect(square(a)).toHaveAccessibleName(/right$/);
+  await expect(square(b)).toHaveAccessibleName(/wrong$/);
+
+  await page.clock.runFor(65_000);
+  await page.reload();
+  await expect(page.getByRole("timer")).toHaveText(/^1:0\d$/);
+  await expect(square(b)).toHaveAccessibleName(/wrong$/);
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.getByRole("button", { name: "Reveal", exact: true }).click();
+  const choices = page.locator(".helps > *");
+  await expect(choices).toHaveCount(5);
+  for (const choice of await choices.all()) {
+    await expect(choice).toBeInViewport({ ratio: 1 });
+  }
+  await page.getByRole("button", { name: "Reveal grid" }).click();
+  const given = answer.filter(Boolean).length - 1;
+  await expect(page.locator(".game-over")).toContainText(
+    `${given} letters revealed`,
+  );
+});
+
+test("a full crossword with a mistake opens again", async ({ page }) => {
+  await page.goto("/?day=smug#game-crossword");
+  // Its first square is black, so that isn't where to start.
+  const { answer } = crosswordFor("2026-10-15");
+  expect(answer[0]).toBeNull();
+  await expect(page.locator(".crossword")).toBeVisible();
+  await page.keyboard.type("z".repeat(answer.filter(Boolean).length));
+  await expect(page.getByText("Not quite")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".clue-text")).toContainText("1 across");
+  await page.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("button", { name: /, empty$/ })).toHaveCount(1);
 });
 
 test("a country guessed twice doesn't cost a try", async ({ page }) => {
@@ -339,7 +418,15 @@ test("a drawing that breaks a clue is refused, and Snag keeps its progress", asy
 
 test("every game fits a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const id of ["clumps", "five", "where", "order", "sudoku", "snag"]) {
+  for (const id of [
+    "clumps",
+    "five",
+    "crossword",
+    "where",
+    "order",
+    "sudoku",
+    "snag",
+  ]) {
     await page.goto(`/?day=smug#game-${id}`);
     await expect(page.locator(".game-body")).toBeVisible();
     const wide = await page.evaluate(() =>

@@ -20,8 +20,8 @@ import { RATINGS, type Section, SOURCES, type Source } from "./sources.ts";
 
 const HOUR = 3600_000;
 const STORIES = 5;
-/** How many business stories to show when there is no writer to choose them. */
-const BUSINESS_FALLBACK = 6;
+/** How many business or tech stories to show when there is no writer to choose them. */
+const FALLBACK = 6;
 
 type Row = {
   url: string;
@@ -69,10 +69,11 @@ function newsItems(
   db: DatabaseSync,
   sources: Source[],
   now: number,
+  hours = 30,
 ): NewsItem[] {
   const found = new Map<string, NewsItem>();
   for (const { id, outlet, section } of sources) {
-    for (const row of rows(db, id, now - 30 * HOUR, now)) {
+    for (const row of rows(db, id, now - hours * HOUR, now)) {
       const item: NewsItem = {
         outlet,
         section,
@@ -189,16 +190,35 @@ function news(db: DatabaseSync, now: number): Region[] {
 export const businessChoices = (db: DatabaseSync, now: number): Story[] =>
   pick(groupItems(newsItems(db, inSection("Business"), now)), 24).map(toStory);
 
+/** What the latest edition before this day had in Tech. */
+function techBefore(db: DatabaseSync, date: Day) {
+  const row = db
+    .prepare(
+      "SELECT body FROM editions WHERE date < ? ORDER BY date DESC LIMIT 1",
+    )
+    .get(date);
+  const before = row && (JSON.parse(String(row.body)) as Edition);
+  const stories = before?.techStories?.stories ?? [];
+  return new Set(stories.flatMap((s) => s.headlines.map((h) => h.url)));
+}
+
+/** Two days' worth, because tech outlets are quiet at weekends, without what the last edition had. */
+export function techChoices(db: DatabaseSync, now: number): Story[] {
+  const seen = techBefore(db, dayIn(new Date(now)));
+  const items = newsItems(db, inSection("Tech"), now, 48);
+  return pick(groupItems(items.filter((i) => !seen.has(i.url))), 24).map(
+    toStory,
+  );
+}
+
 type Listed = { id: string; outlet: string; withSummary?: boolean };
 
-/** The newest or highest ranked few items, taking turns between outlets so a busy one doesn't fill the list. */
+/** The highest ranked few items, taking turns between outlets so a busy one doesn't fill the list. */
 function itemGroup(
   db: DatabaseSync,
   name: string,
   sources: Listed[],
-  now: number,
   count: number,
-  ranked = false,
 ): ItemGroup {
   const stale: Stale[] = [];
   const lists = sources.map(({ id, outlet, withSummary }) => {
@@ -206,8 +226,7 @@ function itemGroup(
     if (failed) {
       stale.push({ source: outlet, from: okAt ? dayIn(new Date(okAt)) : null });
     }
-    const found = ranked ? ranking(db, id) : rows(db, id, now - 96 * HOUR, now);
-    return found.map((row): Item => {
+    return ranking(db, id).map((row): Item => {
       const summary = withSummary
         ? row.summary.replace(/\s*Discussion\s*\|.*$/, "")
         : "";
@@ -230,27 +249,27 @@ function itemGroup(
 }
 
 export function makeEdition(db: DatabaseSync, now: number): Edition {
-  const listed = (section: Section, count: number, ranked = false) =>
-    itemGroup(db, section, inSection(section), now, count, ranked);
+  const listed = (section: Section, count: number) =>
+    itemGroup(db, section, inSection(section), count);
   return {
     date: dayIn(new Date(now)),
     news: news(db, now),
     tech: [
-      listed("Startups and YC", 4),
-      listed("Launches", 4, true),
-      listed("Emerging tech", 5),
+      listed("Launches", 4),
       itemGroup(
         db,
         "Top Hacker News",
         [{ id: HACKER_NEWS, outlet: "Hacker News" }],
-        now,
         5,
-        true,
       ),
     ],
     business: {
       ...region(db, "Top stories", inSection("Business"), []),
-      stories: businessChoices(db, now).slice(0, BUSINESS_FALLBACK),
+      stories: businessChoices(db, now).slice(0, FALLBACK),
+    },
+    techStories: {
+      ...region(db, "Top stories", inSection("Tech"), []),
+      stories: techChoices(db, now).slice(0, FALLBACK),
     },
   };
 }

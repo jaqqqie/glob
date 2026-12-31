@@ -93,7 +93,9 @@ export function Hello({ page, edition }: { page: Page; edition: Edition }) {
           {first ? <Change value={first.change} sign /> : "No prices"}
         </Tile>
         <Tile id="tech" name="Tech">
-          {count(edition.tech.map((group) => group.items))} links
+          {edition.techStories
+            ? `${edition.techStories.stories.length} stories`
+            : `${count(edition.tech.map((group) => group.items))} links`}
         </Tile>
       </nav>
     </>

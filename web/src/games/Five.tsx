@@ -1,6 +1,7 @@
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { GameOver } from "./GameOver.tsx";
 import type { GameProps } from "./GameScreen.tsx";
+import { Keyboard } from "./Keyboard.tsx";
 import { pause, useNudge } from "./motion.ts";
 import { fiveFor, type Mark, markGuess } from "./rules.ts";
 import { useToast } from "./Toast.tsx";
@@ -10,7 +11,6 @@ import { ALLOWED } from "./words.ts";
 const TRIES = 6;
 /** Until the last letter of a row has turned over; the times are in style.css. */
 const FLIP = 5 * 220 + 300;
-const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const MARK_NAMES: Record<Mark, string> = {
   hit: "right place",
   near: "wrong place",
@@ -128,59 +128,15 @@ export function Five({ day, onFinish }: GameProps) {
           The word was {answer.toUpperCase()}.
         </GameOver>
       ) : (
-        <div className="keyboard">
-          {ROWS.map((row, i) => (
-            <div key={row}>
-              {i === 2 && (
-                <button
-                  type="button"
-                  className="wide"
-                  onClick={() => press("enter")}
-                >
-                  Enter
-                </button>
-              )}
-              {[...row].map((letter) => {
-                const mark = best.get(letter);
-                return (
-                  <button
-                    type="button"
-                    key={letter}
-                    className={mark}
-                    aria-label={
-                      mark ? `${letter}, ${MARK_NAMES[mark]}` : letter
-                    }
-                    onClick={() => press(letter)}
-                  >
-                    {letter}
-                  </button>
-                );
-              })}
-              {i === 2 && (
-                <button
-                  type="button"
-                  className="wide"
-                  aria-label="Delete"
-                  onClick={() => press("back")}
-                >
-                  <svg
-                    width="26"
-                    height="20"
-                    viewBox="0 0 26 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M8 2h16v16H8L2 10zM12 7l7 6M19 7l-7 6" />
-                  </svg>
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
+        <Keyboard
+          onLetter={press}
+          onBack={() => press("back")}
+          onEnter={() => press("enter")}
+          known={(letter) => {
+            const mark = best.get(letter);
+            return mark && { look: mark, says: MARK_NAMES[mark] };
+          }}
+        />
       )}
     </>
   );

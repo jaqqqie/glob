@@ -22,13 +22,13 @@ A loud golf sweater on a calm page.
 ## Patterns
 
 - **Overview:** four tiles under the greeting, one per section, each with its key fact. Tapping one jumps there.
-- **Sections:** Play and Tech are rounded coloured panels. News and Money are for reading: plain paper between knitted
+- **Sections:** Play is a rounded coloured panel. News, Money and Tech are for reading: plain paper between knitted
   bands, newspaper type, no cards. In every section the knitted name stays at the top while scrolling,
   with the current group beside it (for News, buttons for World, US and DFW).
 - **Games:** they look and move like the game they are based on, in Glob's colours: solid tiles on the page's background,
   under Play's band and knitted name. A guess is answered with movement first, then colour, and marks also differ by
   shape. Remarks float over the game for two seconds. Nothing moves when the phone asks for less motion.
-- **Stories:** a headline and a synopsis; the first in each group is large. Outlets, leanings and links are one tap away.
+- **Stories:** a headline and a synopsis; the first in each group is large. Outlets, leanings (not in Tech) and links are one tap away.
   The page says once per section that AI wrote the synopses.
 - **Stale data:** a note inside the section says what is old, how old, and that the source didn't answer.
 - **Loading, not ready, offline:** the argyle band, Glob, one plain sentence, and at most one button.
@@ -42,4 +42,4 @@ loading or not ready, puzzled when offline.
 ## Decided
 
 - 2026-12-28: the sweater look, version H2, chosen from four rounds of mockups.
-- 2026-12-30: News and Money as a newspaper front page, because text on coloured cards was hard to read.
+- 2026-12-30: News and Money as a newspaper front page, because text on coloured cards was hard to read. Tech too, a day later.

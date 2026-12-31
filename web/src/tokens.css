@@ -30,9 +30,8 @@
   --on-highlight: #0c3a29;
 }
 
-/* Text colours. Cards set them again because the Tech panel changes them. */
-:root,
-.card {
+/* Text colours. */
+:root {
   --ink: light-dark(#0c3a29, #f9f5e7);
   --mute: light-dark(#3a5648, #d3dacb);
   --line: light-dark(#0c3a2933, #f9f5e740);
@@ -81,21 +80,10 @@
 .tech {
   --ground: light-dark(#0f6240, #0d5637);
   --band: light-dark(#0a4a2f, #073b25);
-  --title: #ffd95e;
+  --title: light-dark(#0f6240, #8fdcb0);
+}
+
+/* The one tile too dark for dark text. */
+.overview .tech {
   --ink: #fff;
-  --mute: #d6ebde;
-  --line: #ffffff4d;
-  --up: #a4f0c0;
-  --down: #ffc7bb;
-}
-
-.card {
-  --card: light-dark(
-    color-mix(in srgb, var(--ground) 20%, #fffef9),
-    color-mix(in srgb, var(--ground) 34%, #0b0f0d)
-  );
-}
-
-.tech .card {
-  --card: light-dark(#eef7ee, color-mix(in srgb, var(--ground) 34%, #0b0f0d));
 }

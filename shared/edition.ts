@@ -43,6 +43,8 @@ export type Edition = {
   tech: ItemGroup[];
   /** Missing from editions made before 2026-12-31. */
   business?: Region;
+  /** Missing from editions made before 2027. Those have all their tech in `tech`. */
+  techStories?: Region;
 };
 
 export type Weather = {
@@ -89,7 +91,8 @@ export type Money = {
   upcoming: { name: string; about: string; on: Day; url: string }[];
 };
 
-export type GameId = "clumps" | "five" | "where" | "order" | "sudoku" | "snag";
+export type GameId =
+  "clumps" | "five" | "crossword" | "where" | "order" | "sudoku" | "snag";
 export type Result = { game: GameId; day: Day; won: boolean; detail: string };
 
 /** Everything `GET /api/page` returns. */

@@ -307,6 +307,32 @@ const UPCOMING = [
   ["GDP", "How much the economy grew", 12],
 ] as const;
 
+const TECH: Story[] = [
+  story(
+    {
+      "Outlet L": "Lab prints a working battery on ordinary paper",
+      "Outlet M": "A battery you can print, fold and recycle",
+    },
+    [
+      "Researchers print a working battery on ordinary paper",
+      "A university lab printed a battery on office paper that ran a small sensor for nine days. The team says it can be folded and recycled, but it holds far less energy than a coin cell. A larger trial is planned for spring.",
+    ],
+  ),
+  story(
+    {
+      "Outlet J": "Two-person startup sells soil sensors to city parks",
+    },
+    [
+      "Soil sensor startup signs up 40 city park systems",
+      "A company with two employees now supplies moisture sensors to parks in 40 cities. The founders say the sensors cut watering by a fifth, a figure that comes from their own tests.",
+    ],
+  ),
+  story({ "Outlet M": "Robot arm learns to fold laundry from ten examples" }, [
+    "Robot arm learns to fold laundry after ten demonstrations",
+    "Engineers taught a robot arm to fold shirts by showing it the task ten times. Earlier systems needed thousands of examples.",
+  ]),
+];
+
 const items = (...list: [text: string, source: string, detail?: string][]) =>
   list.map(
     ([text, source, detail]): Item => ({
@@ -357,15 +383,8 @@ export function samplePage(mood: Mood): Page {
       date,
       news: NEWS,
       business: { name: "Top stories", stories: BUSINESS, missing: [] },
+      techStories: { name: "Top stories", stories: TECH, missing: [] },
       tech: [
-        {
-          name: "Startups and YC",
-          stale: [],
-          items: items(
-            ["Two-person startup sells soil sensors to city parks", "Outlet J"],
-            ["Sample batch: 40 new companies, a third in health", "Outlet K"],
-          ),
-        },
         {
           name: "Launches",
           stale: [{ source: "Launch site", from: addWeekdays(date, -2) }],
@@ -375,14 +394,6 @@ export function samplePage(mood: Mood): Page {
               "Launch site",
             ],
             ["A calendar that only shows free time", "Launch site"],
-          ),
-        },
-        {
-          name: "Emerging tech",
-          stale: [],
-          items: items(
-            ["Lab prints a working battery on ordinary paper", "Outlet L"],
-            ["Robot arm learns to fold laundry from ten examples", "Outlet M"],
           ),
         },
         {

@@ -280,13 +280,6 @@ h1 {
   font: inherit;
 }
 
-.card {
-  padding: 8px 13px;
-  border-radius: 15px;
-  background: var(--card);
-  color: var(--ink);
-}
-
 /* ---------- play ---------- */
 
 .main-button {
@@ -361,8 +354,23 @@ h1 {
   font-size: 14px;
 }
 
+.ruled .item {
+  padding: 12px 0 11px;
+}
+
 .ruled .item + .item {
-  border-top: 1.5px solid var(--line);
+  border-top: 1px solid var(--hair);
+}
+
+.ruled .headline {
+  margin-bottom: 3px;
+  font-family: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.ruled .source {
+  color: var(--quiet);
 }
 
 .stale {
@@ -1145,6 +1153,145 @@ summary::-webkit-details-marker {
   flex-grow: 1.6;
   max-width: 64px;
   font-size: 13px;
+}
+
+/* Mini crossword */
+
+.helps {
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 10px;
+}
+
+.helps button {
+  flex: none;
+  min-height: 44px;
+}
+
+.helps:has(b) {
+  gap: 5px;
+  font-size: 16px;
+}
+
+.helps b ~ button {
+  padding: 0 10px;
+}
+
+.helps .clock {
+  flex: 1;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.crossword {
+  /* As large as leaves room for the clue and the keyboard. */
+  --size: clamp(44px, calc((100dvh - 500px) / 5), 70px);
+  display: grid;
+  grid-template-columns: repeat(5, var(--size));
+  width: max-content;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+}
+
+.crossword > * {
+  height: var(--size);
+  border: 0.5px solid var(--quiet);
+}
+
+.crossword span {
+  background: light-dark(#1c211e, #000);
+}
+
+.crossword button {
+  position: relative;
+  padding: calc(var(--size) * 0.16) 0 0;
+  border-radius: 0;
+  font-size: calc(var(--size) * 0.56);
+  font-weight: 650;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.crossword small {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.crossword .in-word {
+  background: light-dark(#c3e4f8, #1b4568);
+}
+
+.crossword [aria-pressed="true"] {
+  background: var(--tile-same);
+}
+
+.crossword .sure {
+  color: light-dark(#1d5f94, #a9dcff);
+}
+
+/* Struck through when wrong, and a corner when given away, so neither is only colour. */
+.crossword .wrong {
+  color: var(--wrong);
+}
+
+.crossword .wrong::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1.2px),
+    var(--wrong) calc(50% - 1.2px) calc(50% + 1.2px),
+    transparent calc(50% + 1.2px)
+  );
+  content: "";
+}
+
+.crossword .shown::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 6px solid;
+  border-color: var(--wrong) var(--wrong) transparent transparent;
+  content: "";
+}
+
+.crossword .wave {
+  animation: glow 0.6s ease-in-out calc(var(--turn) * 60ms);
+}
+
+.clue {
+  display: flex;
+  align-items: stretch;
+  /* Two lines, so that the keyboard stays put from clue to clue. */
+  min-height: 62px;
+  margin: 12px -4px;
+  border-radius: 8px;
+  background: light-dark(#c3e4f8, #1b4568);
+}
+
+.clue button {
+  flex: none;
+  width: 44px;
+  font-size: 30px;
+  text-align: center;
+}
+
+.clue .clue-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.clue b {
+  margin-right: 7px;
 }
 
 /* Where on Glob */
